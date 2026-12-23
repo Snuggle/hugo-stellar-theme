@@ -1,3 +1,10 @@
-<button class="button snuggle-status" style="height: auto !important; padding: 0 !important; margin-bottom: 2em;" href="https://snuggle.status.lol">
-	<script src="https://status.lol/snuggle.js?time&link&fluent&pretty" defer></script>
-</button>
+{{- /* An asterisk at the very end of the status is hidden. If status.lol can't be reached, the empty bubble is taken away. */ -}}
+<div class="status-bubble">
+	<script>
+	function tidyStatus(bubble) {
+		var words = bubble.querySelectorAll('.statuslol_content p'), last = words.length && words[words.length - 1].lastChild;
+		if (last && last.nodeType === 3) last.nodeValue = last.nodeValue.replace(/\s*\*\s*$/, '');
+	}
+	</script>
+	<script src="https://status.lol/snuggle.js?time&link&fluent" defer onload="tidyStatus(this.parentNode)" onerror="this.parentNode.remove()"></script>
+</div>
