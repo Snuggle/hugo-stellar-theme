@@ -57,10 +57,9 @@
 #posts .fc p { padding: 0; } #posts .post-nav { margin-top: 2em; }
 
 /* Lately: the four newest posts at the top of page one */
-#posts .lately-title { margin: 0 0 18px; font-size: 34px; font-weight: 300; text-align: left; color: #3b0520; }
-#main.force-theme-dark #posts .lately-title { color: LavenderBlush; }
 .lately { margin-bottom: 16px; }
-#posts .lately .fc:first-child p { font-size: 22px; }
+/* Every card here has the same text size, whatever its kind or position */
+#posts .lately .fc p { font-size: 17px; line-height: 1.4; } #posts .lately .fc h2 { font-size: 22px; }
 .fc-pics .fc-count { inset: auto 10px 10px auto; padding: 5px 12px; border-radius: 16px; font-size: 14px; font-weight: 400; }
 @media (min-width: 701px) {
   .feed.lately { display: grid; height: 660px; grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1.25fr) minmax(0, .5fr) minmax(0, .5fr); }
@@ -71,12 +70,7 @@
   .lately .fc-wide img { object-fit: contain; }
   .lately .fc-pics { flex: 1 1 0; min-height: 45%; grid-auto-rows: minmax(0, 1fr); } .lately .fc-n1 { grid-template-columns: minmax(0, 1fr); }
   .lately .fc-long .fc-text { align-self: auto; } .lately .fc-text { overflow: hidden; } .lately .fc-meta { flex: none; }
-  /* No picture: the words fill the large space instead */
-  .lately .fc:first-child .fc-text:first-child { margin: auto 14px; }
-  #posts .lately .fc:first-child .fc-text:first-child p { font-size: 30px; line-height: 1.4; }
-  #posts .lately .fc-long:first-child .fc-text:first-child p { font-size: 22px; } #posts .lately .fc-long:first-child .fc-text:first-child h2 { font-size: 42px; margin-bottom: 18px; }
   /* The two small cards */
-  #posts .lately .fc:nth-child(n+3) p { font-size: 16px; } #posts .lately .fc:nth-child(n+3) h2 { font-size: 19px; margin: 0; }
   .lately .fc-long:nth-child(n+3) p, .lately .fc:nth-child(n+3) .fc-text p ~ p { display: none; }
   .lately .fc:nth-child(n+3) .fc-play svg { width: 44px; }
   .lately .fc:nth-child(n+3) .fc-meta { font-size: 13.5px; } .lately .fc:nth-child(n+3):not(.fc-bare) .fc-meta { margin-left: 5px; } .lately .fc-bare:nth-child(n+3) .fc-meta { padding: 0 3px 0 11px; }
@@ -90,9 +84,8 @@
   /* Second card is small here too: end long text with … after a set number of lines */
   .lately .fc:nth-child(2) .fc-pics a:nth-child(n+2), .lately .fc-long:nth-child(2) p, .lately .fc:nth-child(2) .fc-text p ~ p { display: none; }
   .lately .fc:nth-child(2) .fc-pics { grid-template-columns: minmax(0, 1fr); } .lately .fc:nth-child(2) .fc-pics a:first-child { grid-row: auto; }
-  #posts .lately .fc:nth-child(2) p { font-size: 16px; } #posts .lately .fc:nth-child(2) h2 { font-size: 19px; margin: 0; }
   .lately .fc-text p:not(:has(.read-more)) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .lately .fc-thought .fc-text p { -webkit-line-clamp: 6; }
-  #posts .lately .fc:first-child .fc-text:first-child p { font-size: 22px; -webkit-line-clamp: 8; } #posts .lately .fc-long:first-child .fc-text:first-child p { font-size: 19px; }
+  .lately .fc:first-child .fc-text:first-child p { -webkit-line-clamp: 10; }
   .lately .fc-bare:nth-child(n+2) .fc-meta { margin: auto 7px 7px; padding: 0 4px 0 10px; }
 }

@@ -1,5 +1,4 @@
 {{- /* The four newest posts: one large, one medium and two small. Long text is cut to fit each space. */ -}}
-<h2 class="lately-title">Lately</h2>
 <div class="feed lately{{ if ne site.Params.pastel_posts true }} feed-plain{{ end }}">
 {{- range $i, $p := . -}}
   {{- $k := partial "feed-kind.html" $p -}}
