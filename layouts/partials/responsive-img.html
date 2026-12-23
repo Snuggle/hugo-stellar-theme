@@ -1,5 +1,7 @@
 {{- /* Post-processes rendered post content for performance. */ -}}
 {{- $c := . -}}
+{{- /* 0. Test builds use uploads/... addresses, which only work from the home page. Start them at the site root. */ -}}
+{{- $c = $c | replaceRE `(src|poster)="uploads/` (printf `${1}="%s` ("uploads/" | relURL)) -}}
 {{- /* 1. Rewrite micro.blog-hosted JPG <img> to a small/medium srcset.
        micro.blog can resize .jpg via -s (300px) and -m (~1000px) variants but NOT .webp,
        so .webp and external images are left untouched (graceful during webp->jpg migration).

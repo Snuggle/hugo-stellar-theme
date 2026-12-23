@@ -1,0 +1,66 @@
+{{- /* The feed, with stacks. Photo cards sit three to a row, and short text posts stack up in the
+       space of one photo card, so nobody gets a big empty card. Takes pages, kinds and pins;
+       wide_titles gives titled posts with a picture a full row. */ -}}
+{{- $pages := .pages }}{{ $kinds := .kinds }}{{ $pins := .pins }}{{ $n := len $pages -}}
+{{- $wide := .wide_titles }}{{ $heights := slice -}}
+{{- range $i, $p := $pages -}}
+  {{- $h := 0.0 -}}
+  {{- if and (in (slice "thought" "long") (index $kinds $i)) (not (findRE `<img` $p.Content 1)) }}{{ $h = partial "text-height.html" (dict "page" $p "chars" 34) }}{{ end -}}
+  {{- $heights = $heights | append $h -}}
+{{- end -}}
+
+{{- /* 1. Sort posts into cells: one photo card, or a stack of up to three texts taken from the next few posts */ -}}
+{{- $cells := slice }}{{ $used := slice -}}
+{{- range $i, $p := $pages }}{{ if not (in $used $i) -}}
+  {{- $h := index $heights $i }}{{ $ids := slice $i }}{{ $used = $used | append $i -}}
+  {{- $row := in (slice "album" "wide") (index $kinds $i) }}{{ $lone := false -}}
+  {{- if and $wide (eq (index $kinds $i) "long") (eq $h 0.0) }}{{ $row = true }}{{ end -}}
+  {{- if gt $h 0.0 -}}
+    {{- range $j := seq (add $i 1) (add $i 6) -}}
+      {{- if and (lt $j $n) (lt (len $ids) 3) (not (in $used $j)) -}}
+        {{- $hj := index $heights $j -}}
+        {{- if and (gt $hj 0.0) (le (add $h $hj) (cond (lt $h 200.0) 480.0 390.0)) }}{{ $ids = $ids | append $j }}{{ $used = $used | append $j }}{{ $h = add $h $hj 16 }}{{ end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if and (eq (len $ids) 1) (or (lt $h 260.0) (gt $h 480.0)) }}{{ $lone = true }}{{ end -}}
+  {{- end -}}
+  {{- $cells = $cells | append (dict "ids" $ids "row" (or $row $lone) "album" (eq (index $kinds $i) "album") "photo" (in (slice "photo" "bare" "video") (index $kinds $i))) -}}
+{{- end }}{{ end -}}
+
+{{- /* 2. Set the widths out of 12, keeping to three columns (4 each). Full-width cards wait for the row
+       in progress to fill; an album can take two columns instead. Leftovers at the end take two. */ -}}
+{{- $out := slice }}{{ $line := slice }}{{ $wait := slice }}{{ $full := false -}}
+{{- range $cell := $cells -}}
+  {{- if .row -}}
+    {{- if and (eq (len $line) 1) .album (not $wait) -}}
+      {{- $out = $out | append (merge (index $line 0) (dict "w" 4)) (merge . (dict "w" 8)) }}{{ $line = slice }}{{ $full = false -}}
+    {{- else if $line }}{{ $wait = $wait | append . -}}
+    {{- else }}{{ $out = $out | append (merge . (dict "w" 12)) }}{{ $full = false }}{{ end -}}
+  {{- else -}}
+    {{- $line = $line | append . -}}
+    {{- if eq (len $line) 3 -}}
+      {{- range $line }}{{ $out = $out | append (merge . (dict "w" 4)) }}{{ end }}{{ $line = slice }}{{ $full = true -}}
+      {{- range $wait }}{{ $out = $out | append (merge . (dict "w" 12)) }}{{ $full = false }}{{ end }}{{ $wait = slice -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if and (eq (len $line) 1) $full }}{{ $line = after (sub (len $out) 3) $out | append (index $line 0) }}{{ $out = first (sub (len $out) 3) $out }}{{ end -}}
+{{- $k := len $line -}}
+{{- if eq $k 1 }}{{ $out = $out | append (merge (index $line 0) (dict "w" 12)) }}{{ end -}}
+{{- if ge $k 2 -}}
+  {{- $big := cond (and (index $line 1).photo (not (index $line 0).photo)) 1 0 -}}
+  {{- $out = $out | append (merge (index $line 0) (dict "w" (cond (eq $big 0) 8 4))) (merge (index $line 1) (dict "w" (cond (eq $big 1) 8 4))) -}}
+{{- end -}}
+{{- if eq $k 4 -}}
+  {{- $big := cond (and (index $line 2).photo (not (index $line 3).photo)) 2 3 -}}
+  {{- $out = $out | append (merge (index $line 2) (dict "w" (cond (eq $big 2) 8 4))) (merge (index $line 3) (dict "w" (cond (eq $big 3) 8 4))) -}}
+{{- end -}}
+{{- range $wait }}{{ $out = $out | append (merge . (dict "w" 12)) }}{{ end -}}
+
+{{- range $out -}}
+  {{- $w := .w -}}
+  {{- $stack := gt (len .ids) 1 -}}
+  {{- if $stack }}<div class="fc-stack" style="--w:{{ $w }}">{{ end -}}
+  {{- range .ids }}{{ partial "feed-card.html" (dict "page" (index $pages .) "kind" (index $kinds .) "w" $w "c" (add 1 (mod . 5)) "pin" (lt . $pins)) }}{{ end -}}
+  {{- if $stack }}</div>{{ end -}}
+{{- end -}}
