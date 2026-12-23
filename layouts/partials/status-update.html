@@ -1,4 +1,10 @@
-{{- /* If status.lol can't be reached, the empty bubble is taken away */ -}}
+{{- /* An asterisk at the very end of the status is hidden. If status.lol can't be reached, the empty bubble is taken away. */ -}}
 <div class="status-bubble">
-	<script src="https://status.lol/snuggle.js?time&link&fluent" defer onerror="this.parentNode.remove()"></script>
+	<script>
+	function tidyStatus(bubble) {
+		var words = bubble.querySelectorAll('.statuslol_content p'), last = words.length && words[words.length - 1].lastChild;
+		if (last && last.nodeType === 3) last.nodeValue = last.nodeValue.replace(/\s*\*\s*$/, '');
+	}
+	</script>
+	<script src="https://status.lol/snuggle.js?time&link&fluent" defer onload="tidyStatus(this.parentNode)" onerror="this.parentNode.remove()"></script>
 </div>
