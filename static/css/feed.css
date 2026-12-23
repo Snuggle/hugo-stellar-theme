@@ -6,7 +6,7 @@
 .feed { --g: 16px; display: flex; flex-wrap: wrap; gap: var(--g); text-align: left; }
 .fc-c1 { --c: #9cc9ff } .fc-c2 { --c: #ff9db4 } .fc-c3 { --c: #a8dc8c } .fc-c4 { --c: #ffd34e } .fc-c5 { --c: #e6c2f0 }
 .fc { flex: var(--w) 1 calc((100% + var(--g)) * var(--w) / 12 - var(--g) - 1px); min-width: 0; box-sizing: border-box; background: var(--c); border-radius: 22px; padding: 11px; display: flex; flex-direction: column; position: relative; }
-#posts .fc, #posts .fc p, #posts .fc a, #posts .fc h2, #posts .fc time { color: #3b0520; }
+#posts .fc, #posts .fc p, #posts .fc a, #posts .fc h2, #posts .fc time { color: var(--ink, #3b0520); }
 #posts .fc a { border: 0; background: none; }
 .fc img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
 #posts .fc p { margin: 0; font-weight: 600; font-size: 17px; line-height: 1.4; }
@@ -35,6 +35,11 @@
 #posts .fc .read-more { display: inline-block; margin-top: 10px; }
 .fc-meta > span:first-child:not(.syndication) { margin-right: 8px; } .fc-meta .post-date { margin-right: auto; }
 .fc-thought { padding: 20px; } #posts .fc-thought p { font-size: 22px; line-height: 1.42; }
+/* Pastel colours off: cards go back to the plain background and thin border posts had before */
+.feed-plain .fc { --c: #fff; --edge: #ddd; border: 1px solid var(--edge); }
+#main.force-theme-dark .feed-plain .fc { --c: #351223; --ink: LavenderBlush; --edge: #53032b; }
+.feed-plain .fc:hover { border-color: #AA5A73; }
+#main.force-theme-dark .feed-plain .fc-meta .syndication a:hover { background: #ffffff26 !important; }
 @media (max-width: 900px) { .fc { --w: 6 !important; } .fc-album, .fc-long, .fc-thought, .fc-wide { --w: 12 !important; } }
 @media (max-width: 600px) { .fc { --w: 12 !important; } #main > #posts.main { padding: 2em 1em; } .fc-long { grid-template-columns: minmax(0, 1fr); padding: 11px; } .fc-long img { max-height: 420px; } #posts .fc-long p { font-size: 18px; }
   .fc-n5 { grid-template-columns: 1fr 1fr; grid-auto-rows: 130px; } .fc-n5 a:first-child { grid-column: 1 / -1; } }
