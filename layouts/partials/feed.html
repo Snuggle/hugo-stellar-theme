@@ -1,0 +1,31 @@
+{{- /* The post feed. Small cards sit in rows of three; a leftover one or two
+       are absorbed into a row of four or two, so rows always fill. */ -}}
+{{- $small := slice "video" "photo" "bare" -}}
+{{- $pins := len .pinned -}}
+{{- $pages := slice -}}
+{{- range .pinned }}{{ $pages = $pages | append . }}{{ end -}}
+{{- range .pages }}{{ $pages = $pages | append . }}{{ end -}}
+{{- $kinds := slice -}}
+{{- range $i, $p := $pages -}}
+  {{- $k := partial "feed-kind.html" $p -}}
+  {{- if and $.first (eq $i $pins) (eq $k "photo") }}{{ $k = "long" }}{{ end -}}
+  {{- $kinds = $kinds | append $k -}}
+{{- end -}}
+{{- $n := len $kinds -}}
+<div class="feed">
+{{- range $i, $p := $pages -}}
+  {{- $k := index $kinds $i -}}
+  {{- $w := 12 -}}
+  {{- if in $small $k -}}
+    {{- $before := 0 }}{{ $after := 0 -}}
+    {{- $go := true }}{{ range seq 1 $i }}{{ if and $go (in $small (index $kinds (sub $i .))) }}{{ $before = add $before 1 }}{{ else }}{{ $go = false }}{{ end }}{{ end -}}
+    {{- $go = true }}{{ range $j := seq 1 (sub $n $i 1) }}{{ if and $go (in $small (index $kinds (add $i $j))) }}{{ $after = add $after 1 }}{{ else }}{{ $go = false }}{{ end }}{{ end -}}
+    {{- $run := add $before $after 1 -}}
+    {{- $w = 4 -}}
+    {{- if and (eq (mod $run 3) 1) (gt $run 1) (lt $after 4) }}{{ $w = 3 }}{{ end -}}
+    {{- if and (eq (mod $run 3) 2) (lt $after 2) }}{{ $w = 6 }}{{ end -}}
+    {{- if eq $run 1 }}{{ $w = 12 }}{{ end -}}
+  {{- end -}}
+  {{- partial "feed-card.html" (dict "page" $p "kind" $k "w" $w "c" (add 1 (mod $i 5)) "pin" (lt $i $pins)) -}}
+{{- end -}}
+</div>
