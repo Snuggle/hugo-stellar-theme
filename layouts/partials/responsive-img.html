@@ -10,6 +10,9 @@
        URLs; match all of those but no external hosts. Strip any existing -xl/-m/-s suffix first
        so abc-xl.jpg rebuilds from the base (abc-s.jpg), not the 404 abc-xl-s.jpg. */ -}}
 {{- $c = $c | replaceRE `src="((?:/?uploads/|https://(?:snugg\.ie|[a-z0-9-]+\.micro\.blog)/uploads/|https://cdn\.uploads\.micro\.blog/)[^"]*?)(?:-xl|-m|-s)?\.(jpg)"` `src="${1}-s.${2}" srcset="${1}-s.${2} 300w, ${1}-m.${2} 1000w" sizes="(min-width: 571px) 32vw, 100vw"` -}}
+{{- /* Load those copies straight from micro.blog's photo server. snugg.ie redirects the copies of some older
+       photos to posts.snugg.ie, which no longer exists. 193272 is the blog's site ID. */ -}}
+{{- $c = $c | replaceRE `https://snugg\.ie/uploads/([^" ]+-[sm]\.jpg)` "https://cdn.uploads.micro.blog/193272/${1}" -}}
 {{- /* 2. Force self-hosted <video> to preload="none". micro.blog defaults to preload="metadata",
        which for HLS buffers the first segments (several MB) on page load. */ -}}
 {{- $c = $c | replaceRE `(<video[^>]*?)\spreload="(?:metadata|auto)"` `${1} preload="none"` -}}
