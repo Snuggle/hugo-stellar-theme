@@ -9,6 +9,10 @@ const PAGES = [['home', '/'], ['home page 2', '/page/2/'], ['projects', '/projec
 // name, width, most cards allowed side by side in the feed
 const SIZES = [['phone', 390, 1], ['ipad', 834, 2], ['desktop', 1194, 3]];
 const KNOWN = ['unrecognized expression: /']; // an old error in main.js, harmless
+// The same thing status.lol sends, with a made-up status
+const STATUS = `var s = document.createElement('div'); s.className = 'statuslol_container';
+s.innerHTML = '<div class="statuslol"><div class="statuslol_emoji_container">🟢</div> <div class="statuslol_content"><p>Available*</p> <div class="statuslol_time"><a href="#">2 hours ago</a></div></div></div>';
+document.currentScript.parentNode.insertBefore(s, document.currentScript);`;
 const problems = [];
 
 const server = http.createServer((req, res) => {
@@ -25,11 +29,12 @@ async function check(browser, home, [page, address], [size, width, most], dark) 
 	const say = text => problems.push(`${where}: ${text}`);
 	const tab = await browser.newPage({ viewport: { width, height: 834 } });
 	try {
-		// Only Google Fonts is loaded from outside. Portraits and webmentions get a stand-in, and the rest is blocked.
+		// Only Google Fonts is loaded from outside. Portraits, the status and webmentions get a stand-in, and the rest is blocked.
 		await tab.route(url => !url.href.startsWith(home), route => {
 			const url = route.request().url();
 			if (url.includes('webmention.io')) return route.fulfill({ json: { type: 'feed', children: [] }, headers: { 'access-control-allow-origin': '*' } });
 			if (/gravatar\.com|avatar\.jpg/.test(url)) return route.fulfill({ path: path.resolve(__dirname, '../../static/avatar.jpg') });
+			if (url.includes('status.lol')) return route.fulfill({ contentType: 'text/javascript', body: STATUS });
 			return /fonts\.(googleapis|gstatic)\.com/.test(url) ? route.continue() : route.abort();
 		});
 		if (dark) await tab.addInitScript(() => { localStorage.theme = 'dark'; });
@@ -52,6 +57,7 @@ async function check(browser, home, [page, address], [size, width, most], dark) 
 				across: document.documentElement.scrollWidth,
 				cut: [...document.querySelectorAll('.feed .fc')].filter(e => e.scrollHeight > e.clientHeight + 3 || e.scrollWidth > e.clientWidth + 3).map(e => e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)),
 				broken: [...document.querySelectorAll('#main img')].filter(i => !i.naturalWidth && i.getAttribute('src')).map(i => i.getAttribute('src')),
+				status: [...document.querySelectorAll('.statuslol_content p')].map(e => e.textContent).join(' '),
 				shimmer: document.querySelectorAll('.feed .is-loading').length,
 			};
 		});
@@ -60,6 +66,7 @@ async function check(browser, home, [page, address], [size, width, most], dark) 
 		if (found.across > width) say(`scrolls sideways (${found.across}px wide on a ${width}px screen)`);
 		if (found.cut.length) say(`cards with cut-off content: ${found.cut.join(' / ')}`);
 		if (found.broken.length) say(`photos not showing: ${[...new Set(found.broken)].join(', ')}`);
+		if (found.status.endsWith('*')) say('the status still ends with an asterisk');
 		if (found.shimmer) say(`${found.shimmer} photos still shimmering after loading`);
 		await tab.screenshot({ path: `${results}/shots/${page.replace(/ /g, '-')}-${size}${dark ? '-dark' : ''}.jpg`, type: 'jpeg', quality: 70, fullPage: true });
 	} catch (error) {

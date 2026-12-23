@@ -20,7 +20,7 @@
 	// Elements whose on-screen rectangles the sprinkles keep clear of.
 	var OBSTACLE_SELECTOR = [
 		'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-		'p', 'li', 'a', 'button', '.button',
+		'p', 'li', 'a', 'button', '.button', '.status-bubble',
 		'blockquote', 'figcaption', 'label', 'time',
 		'td', 'th', 'input', 'textarea',
 		'img', 'picture', 'svg',

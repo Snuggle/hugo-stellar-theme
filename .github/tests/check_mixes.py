@@ -2,7 +2,7 @@
 
 Usage: check_mixes.py <work folder> <results folder>
 """
-import glob, json, os, random, re, sys
+import glob, json, os, random, re, shutil, sys
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from make_site import POSTS, build, new_site, write_post
@@ -51,8 +51,15 @@ def posts_in(html):
 
 
 def check(seed, work):
-    rng = random.Random(seed)
     folder = f'{work}/mix{seed}'
+    try:
+        return check_mix(seed, folder)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)  # 120 of these would fill the disk
+
+
+def check_mix(seed, folder):
+    rng = random.Random(seed)
     new_site(folder, share_images=False)
     kinds = [rng.choice(list(POSTS)) for _ in range(rng.randint(1, 30))]
     for number, kind in enumerate(kinds):
