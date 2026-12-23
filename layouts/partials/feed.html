@@ -12,8 +12,8 @@
   {{- $kinds = $kinds | append $k -}}
 {{- end -}}
 {{- $n := len $kinds -}}
-{{- /* "pastel_posts": false in config.json gives cards a plain background and a thin border */ -}}
-<div class="feed{{ if eq site.Params.pastel_posts false }} feed-plain{{ end }}">
+{{- /* Cards are plain with a thin border unless "pastel_posts": true is set in config.json */ -}}
+<div class="feed{{ if ne site.Params.pastel_posts true }} feed-plain{{ end }}">
 {{- range $i, $p := $pages -}}
   {{- $k := index $kinds $i -}}
   {{- $w := 12 -}}
