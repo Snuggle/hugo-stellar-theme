@@ -1,5 +1,7 @@
 {{- /* The four newest posts: one large, one medium and two small. Long text is cut to fit each space. */ -}}
-<div class="feed lately{{ if ne site.Params.pastel_posts true }} feed-plain{{ end }}">
+{{- $lead := index . 0 -}}
+{{- $words := or (eq (partial "feed-kind.html" $lead) "thought") (and (eq (partial "feed-kind.html" $lead) "long") (not (findRE `<img` $lead.Content 1))) -}}
+<div class="feed lately{{ if $words }} lately-text{{ end }}{{ if ne site.Params.pastel_posts true }} feed-plain{{ end }}">
 {{- range $i, $p := . -}}
   {{- $k := partial "feed-kind.html" $p -}}
   {{- $max := index (slice 200 110 60 60) $i -}}
