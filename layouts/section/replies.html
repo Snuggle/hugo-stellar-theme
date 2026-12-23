@@ -1,65 +1,32 @@
 {{ define "main" }}
-<div id="wrapper" class="replies">
-	<nav id="nav">
-		{{ partial "breadcrumbs.html" . }}
-	  </nav>
-<div id="main">
-<section class="main">
-<div class="home replies h-feed">
-
+<section id="posts" class="main replies h-feed">
 	{{ if templates.Exists "partials/microhook-before-replies.html" }}
 	{{ partial "microhook-before-replies.html" . }}
 	{{ end }}
 
-	<h2>Recent Replies</h2>
-	<ul class="post-list">
-		{{ if .Site.Params.paginate_replies }}
-		{{ $paginator := .Paginate (where .Data.Pages.ByDate.Reverse "Type" "reply") }}
-		{{ $list := $paginator.Pages }}
-		{{ range $list  }}
-		<li class="h-entry">
-			{{ if .Title }}
-			<h2 class="p-name"><a class="post-title" href="{{ .Permalink }}">{{ .Title }}</a></h3>
-				{{ end }}
-
-				<a href="{{ .Permalink }}" class="post-date u-url"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02 15:04:05 -0700" }}">{{ .Date.Format "Jan 2, 2006" }}</time> ∞</a>
-
-				{{ if .Params.reply_to_url }}
-				<div class="reply-to"> Replying to: {{ if eq .Params.reply_to_hostname "micro.blog" }} <a href="{{ .Params.reply_to_url }}" class="u-in-reply-to">@{{ .Params.reply_to_username }}</a> {{ else }} <a href="{{ .Params.reply_to_url }}" class="u-in-reply-to">{{ .Params.reply_to_hostname }}</a> {{ end }} </div> {{ end }}
-
-				<div class="e-content">
-					{{ .Content }}
-				</div>
-		</li>
-		{{ end }}
-		{{ else }}
-		{{ $list := first 25 (where .Data.Pages.ByDate.Reverse "Type" "reply") }}
-		{{ range $list  }}
-		<li class="h-entry">
-			{{ if .Title }}
-			<h2 class="p-name"><a href="{{ .Permalink }}">{{ .Title }}</a></h2>
-			{{ end }}
-
-			<a href="{{ .Permalink }}" class="post-date u-url"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02 15:04:05 -0700" }}">{{ .Date.Format "Jan 2, 2006" }}</time> ∞</a>
-
-			{{ if .Params.reply_to_url }}
-			<div class="reply-to"> Replying to: {{ if eq .Params.reply_to_hostname "micro.blog" }} <a href="{{ .Params.reply_to_url }}" class="u-in-reply-to">@{{ .Params.reply_to_username }}</a> {{ else }} <a href="{{ .Params.reply_to_url }}" class="u-in-reply-to">{{ .Params.reply_to_hostname }}</a> {{ end }} </div> {{ end }}
-
-			<div class="e-content">
-				{{ .Content }}
+	<h2 class="replies-title">Recent Replies</h2>
+	{{ $replies := where .Data.Pages.ByDate.Reverse "Type" "reply" }}
+	{{ $list := first 25 $replies }}
+	{{ if .Site.Params.paginate_replies }}{{ $list = (.Paginate $replies).Pages }}{{ end }}
+	{{ $n := len $list }}
+	<div class="feed{{ if ne site.Params.pastel_posts true }} feed-plain{{ end }}">
+		{{ range $i, $p := $list }}
+		{{- /* Two to a row; an odd one out at the end gets the full width */ -}}
+		<article class="h-entry fc fc-thought fc-reply fc-c{{ add 1 (mod $i 5) }}" style="--w:{{ cond (and (eq (add $i 1) $n) (eq (mod $n 2) 1)) 12 6 }}">
+			<div class="fc-text">
+				{{ with .Title }}<h2 class="p-name"><a href="{{ $p.Permalink }}">{{ . }}</a></h2>{{ end }}
+				<div class="e-content">{{ .Content }}</div>
 			</div>
-		</li>
+			<div class="fc-meta">
+				<a href="{{ .Permalink }}" class="post-date u-url"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02 15:04:05 -0700" }}">{{ .Date.Format "Jan 2, 2006" }}</time></a>
+				{{ with .Params.reply_to_url }}<span class="reply-to">Replying to <a href="{{ . }}" class="u-in-reply-to">{{ if eq $p.Params.reply_to_hostname "micro.blog" }}@{{ $p.Params.reply_to_username }}{{ else }}{{ $p.Params.reply_to_hostname }}{{ end }}</a></span>{{ end }}
+			</div>
+		</article>
 		{{ end }}
-		{{ end }}
-	</ul>
+	</div>
 
 	{{ if templates.Exists "partials/microhook-after-replies.html" }}
 	{{ partial "microhook-after-replies.html" . }}
 	{{ end }}
-
-</div>
 </section>
-</div>
-</div>
 {{ end }}
-
