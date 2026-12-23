@@ -17,7 +17,7 @@
 <article class="h-entry fc fc-{{ $k }} fc-c{{ .c }}{{ .class }}" style="--w:{{ .w }}">
 {{- if eq $k "video" }}
   <a class="fc-play" href="{{ $p.Permalink }}" aria-label="Watch {{ $p.Title | default "video" }}">
-    {{- with findRESubmatch `poster="([^"]*)"` $p.Content 1 }}<img src="{{ index (index . 0) 1 }}" alt=""{{ $lazy | safeHTMLAttr }}>{{ end -}}
+    {{- with findRESubmatch `poster="([^"]*)"` $html 1 }}<img src="{{ index (index . 0) 1 }}" alt=""{{ $lazy | safeHTMLAttr }}>{{ end -}}
     <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff"/><path d="M40 29v42l34-21z" fill="#3b0520" stroke="#3b0520" stroke-width="6" stroke-linejoin="round"/></svg></a>
   {{- with $p.Title }}<h2 class="p-name"><a href="{{ $p.Permalink }}">{{ . }}</a></h2>{{ end }}
   {{- if $plain }}<div class="fc-text p-summary">{{ $text | safeHTML }}{{ if and $p.Title (or $long $cut) }}<p><a class="read-more" href="{{ $p.Permalink }}">{{ if templates.Exists "partials/microhook-read-more-text.html" }}{{ partial "microhook-read-more-text.html" $p }}{{ else }}Read More →{{ end }}</a></p>{{ end }}</div>{{ end }}
@@ -28,10 +28,10 @@
   {{- with $imgs }}<a class="fc-img" href="{{ $p.Permalink }}">{{ index . 0 | safeHTML }}</a>{{ end }}
   {{- if ne $k "bare" }}
   <div class="fc-text p-summary">
-    {{- if $p.Title }}<h2 class="p-name"><a href="{{ $p.Permalink }}">{{ $p.Title }}</a></h2><p>{{ $p.Summary | plainify | truncate (.max | default 220) }}</p>{{ $audio | safeHTML }}
+    {{- if $p.Title }}<h2 class="p-name"><a href="{{ $p.Permalink }}">{{ $p.Title }}</a></h2>{{ with $p.Summary | plainify }}<p>{{ . | truncate ($.max | default 220) }}</p>{{ end }}{{ $audio | safeHTML }}
     {{- with $p.Params.audio }}<script src="https://micro.blog/narration.js?url={{ . }}"></script>{{ end }}
     {{- else }}{{ $text | safeHTML }}{{ end -}}
-    {{- if or $p.Title $cut }}<p><a class="read-more" href="{{ $p.Permalink }}">{{ if templates.Exists "partials/microhook-read-more-text.html" }}{{ partial "microhook-read-more-text.html" $p }}{{ else }}Read More →{{ end }}</a></p>{{ end }}
+    {{- if or $cut (and $p.Title (strings.TrimSpace $p.Content)) }}<p><a class="read-more" href="{{ $p.Permalink }}">{{ if templates.Exists "partials/microhook-read-more-text.html" }}{{ partial "microhook-read-more-text.html" $p }}{{ else }}Read More →{{ end }}</a></p>{{ end }}
   </div>{{ end }}
 {{- end }}
   <div class="fc-meta">{{ if .pin }}<span title="Pinned">📌</span>{{ end }}{{ partial "syndication.html" $p | replaceRE ` ∞</a>` "</a>" | safeHTML }}</div>
