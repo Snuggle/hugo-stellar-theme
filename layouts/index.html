@@ -25,14 +25,20 @@
 					<!--<header class="major">
 						<h2>My Posts</h2>
 					</header>-->
-					{{- /* Up to three pinned posts lead page one and are left out of the normal order */ -}}
+					{{- /* Page one opens with the four newest posts, then up to three pinned posts, then the rest.
+					       Pinned posts are left out of the normal order. */ -}}
 					{{ $pinned := slice }}
 					{{ with .Site.Taxonomies.categories.pinned }}{{ range last 3 . }}{{ $pinned = $pinned | append .Page }}{{ end }}{{ end }}
 					{{ $posts := where .Site.Pages "Type" "post" }}
 					{{ $posts = where $posts "Params.categories" "intersect" (slice "blogs" "posts") }}
 					{{ with $pinned }}{{ $posts = where $posts "RelPermalink" "not in" (apply . "partial" "feed-link.html" ".") }}{{ end }}
 					{{ $paginator := .Paginate $posts 12 }}
-					{{ partial "feed.html" (dict "pages" $paginator.Pages "pinned" (cond $paginator.HasPrev slice $pinned) "first" (not $paginator.HasPrev)) }}
+					{{ $rest := $paginator.Pages }}
+					{{ if and (not $paginator.HasPrev) (ge (len $rest) 4) }}
+					{{ partial "lately.html" (first 4 $rest) }}
+					{{ $rest = after 4 $rest }}
+					{{ end }}
+					{{ partial "feed.html" (dict "pages" $rest "pinned" (cond $paginator.HasPrev slice $pinned)) }}
           <div class="post-nav">
             {{ if $paginator.HasPrev }}
             <span class="prev">

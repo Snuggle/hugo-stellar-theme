@@ -8,7 +8,6 @@
 {{- $kinds := slice -}}
 {{- range $i, $p := $pages -}}
   {{- $k := partial "feed-kind.html" $p -}}
-  {{- if and $.first (eq $i $pins) (eq $k "photo") }}{{ $k = "long" }}{{ end -}}
   {{- $kinds = $kinds | append $k -}}
 {{- end -}}
 {{- $n := len $kinds -}}
@@ -27,7 +26,7 @@
     {{- if and (eq (mod $run 3) 2) (lt $after 2) }}{{ $w = 6 }}{{ end -}}
     {{- if eq $run 1 }}{{ $w = 12 }}{{ end -}}
   {{- end -}}
-  {{- partial "feed-card.html" (dict "page" $p "kind" $k "w" $w "c" (add 1 (mod $i 5)) "pin" (lt $i $pins) "eager" (eq $i 0)) -}}
+  {{- partial "feed-card.html" (dict "page" $p "kind" $k "w" $w "c" (add 1 (mod $i 5)) "pin" (lt $i $pins)) -}}
 {{- end -}}
 </div>
 <script>
