@@ -1,12 +1,15 @@
 {{- $p := .page }}{{ $k := .kind -}}
 {{- $cut := in $p.RawContent "<!--more-->" -}}
 {{- $html := partial "responsive-img.html" $p.Content -}}
+{{- /* Photos load as they near the screen, except in the first card, which is on show straight away */ -}}
+{{- $lazy := cond .eager "" ` loading="lazy"` -}}
+{{- $html = $html | replaceRE `(<img[^>]*?)\sloading="[^"]*"` "${1}" | replaceRE `<img` (printf `<img%s` $lazy) -}}
 {{- $imgs := findRE `<img[^>]*>` $html -}}
 {{- $text := cond $cut (string $p.Summary) (string $html) | replaceRE `<img[^>]*>` "" | replaceRE `(?s)<video.*?</video>` "" | replaceRE `<a href="https://youtu\.be[^>]*>.*?</a>` "" | replaceRE `<p>\s*</p>` "" -}}
 <article class="h-entry fc fc-{{ $k }} fc-c{{ .c }}" style="--w:{{ .w }}">
 {{- if eq $k "video" }}
   <a class="fc-play" href="{{ $p.Permalink }}" aria-label="Watch {{ $p.Title }}">
-    {{- with findRESubmatch `poster="([^"]*)"` $p.Content 1 }}<img src="{{ index (index . 0) 1 }}" alt="" loading="lazy">{{ end -}}
+    {{- with findRESubmatch `poster="([^"]*)"` $p.Content 1 }}<img src="{{ index (index . 0) 1 }}" alt=""{{ $lazy | safeHTMLAttr }}>{{ end -}}
     <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff"/><path d="M40 29v42l34-21z" fill="#3b0520" stroke="#3b0520" stroke-width="6" stroke-linejoin="round"/></svg></a>
   <h2 class="p-name"><a href="{{ $p.Permalink }}">{{ $p.Title }}</a></h2>
 {{- else if eq $k "album" }}

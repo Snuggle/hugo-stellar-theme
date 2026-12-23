@@ -35,6 +35,17 @@
 #posts .fc .read-more { display: inline-block; margin-top: 10px; }
 .fc-meta > span:first-child:not(.syndication) { margin-right: 8px; } .fc-meta .post-date { margin-right: auto; }
 .fc-thought { padding: 20px; } #posts .fc-thought p { font-size: 22px; line-height: 1.42; }
+/* Loading: a shimmer fills each photo's space, then the photo fades in.
+   !important because main.css stops all animation until the whole page has loaded. */
+.fc-img { position: relative; }
+#posts .fc img { transition: opacity .45s ease !important; }
+#posts .fc .is-loading { background: rgba(170, 90, 115, .18); border-radius: 14px; overflow: hidden; min-height: 130px; }
+#posts .fc-bare .is-loading { border-radius: 0; }
+#main.force-theme-dark #posts .fc .is-loading { background: rgba(170, 90, 115, .32); }
+.fc .is-loading img { opacity: 0; }
+#posts .fc .is-loading::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); transform: translateX(-100%); animation: card-skeleton 1.3s ease-in-out infinite !important; }
+#main.force-theme-dark #posts .fc .is-loading::before { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .12), transparent); }
+@media (prefers-reduced-motion: reduce) { #posts .fc .is-loading::before { animation: none !important; } #posts .fc img { transition: none !important; } }
 /* Pastel colours off: cards go back to the plain background and thin border posts had before */
 .feed-plain .fc { --c: #fff; --edge: #ddd; border: 1px solid var(--edge); }
 #main.force-theme-dark .feed-plain .fc { --c: #351223; --ink: LavenderBlush; --edge: #53032b; }

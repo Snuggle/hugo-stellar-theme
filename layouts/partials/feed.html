@@ -27,6 +27,17 @@
     {{- if and (eq (mod $run 3) 2) (lt $after 2) }}{{ $w = 6 }}{{ end -}}
     {{- if eq $run 1 }}{{ $w = 12 }}{{ end -}}
   {{- end -}}
-  {{- partial "feed-card.html" (dict "page" $p "kind" $k "w" $w "c" (add 1 (mod $i 5)) "pin" (lt $i $pins)) -}}
+  {{- partial "feed-card.html" (dict "page" $p "kind" $k "w" $w "c" (add 1 (mod $i 5)) "pin" (lt $i $pins) "eager" (eq $i 0)) -}}
 {{- end -}}
 </div>
+<script>
+/* Shimmer in each photo's space until it arrives. Without JavaScript, photos simply appear. */
+document.querySelectorAll('.feed .fc-img img, .feed .fc-pics img, .feed .fc-play img').forEach(function (img) {
+	if (img.complete) return;
+	var box = img.closest('a');
+	function done() { box.classList.remove('is-loading'); }
+	box.classList.add('is-loading');
+	img.addEventListener('load', done);
+	img.addEventListener('error', done);
+});
+</script>
