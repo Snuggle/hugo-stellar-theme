@@ -1,6 +1,6 @@
 /* Home page: the welcome section and the post feed. Text inherits the site font. */
-#main > #intro h2 { font-weight: 700; color: #3b0520; }
-#main > #intro p { font-weight: 500; color: #4d2a3a; }
+#main > #intro h2 { color: #3b0520; }
+#main > #intro p { color: #4d2a3a; }
 #main.force-theme-dark > #intro h2, #main.force-theme-dark > #intro p { color: LavenderBlush; }
 #main > #posts.main { padding: 3em 2.2em 4em; }
 .feed { --g: 16px; display: flex; flex-wrap: wrap; gap: var(--g); text-align: left; }
