@@ -9,12 +9,12 @@
 #posts .fc, #posts .fc p, #posts .fc a, #posts .fc h2, #posts .fc time { color: var(--ink, #3b0520); }
 #posts .fc a { border: 0; background: none; }
 .fc img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
-#posts .fc p { margin: 0; font-weight: 600; font-size: 17px; line-height: 1.4; }
+#posts .fc p { margin: 0; font-weight: 300; font-size: 17px; line-height: 1.4; }
 #posts .fc-text p a { padding: 0; text-decoration: underline; }
-#posts .fc h2 { margin: 0; font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: 0; }
+#posts .fc h2 { margin: 0; font-weight: 300; font-size: 22px; line-height: 1.2; letter-spacing: 0; }
 .fc-text { padding: 11px 7px 3px; }
 .fc-img { display: block; flex: 1 0 240px; height: 240px; }
-.fc-meta { margin: auto 0 0 7px; min-height: 42px; display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; font-weight: 600; }
+.fc-meta { margin: auto 0 0 7px; min-height: 42px; display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; font-weight: 300; }
 .fc-meta .syndication { display: flex; float: none; margin: 0; position: static; }
 .fc-meta .syndication a { width: 32px; height: 42px; display: grid; place-items: center; margin: 0; padding: 0; }
 .fc-meta .syndication a:hover { background: #ffffff80 !important; border-radius: 10px; }
@@ -28,7 +28,7 @@
 .fc-pics { display: grid; gap: 9px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 180px; } .fc-pics a { position: relative; min-width: 0; }
 .fc-n5 { grid-template-columns: 2fr 1fr 1fr; } .fc-n5 a:first-child, .fc-n3 a:first-child { grid-row: span 2; }
 .fc-pics b { position: absolute; inset: 0; border-radius: 14px; display: grid; place-items: center; background: #3b0520a6; color: #fff !important; font-size: 21px; }
-#posts .fc-album p { font-size: 20px; } #posts .fc-album p + p { font-size: 15px; font-weight: 500; }
+#posts .fc-album p { font-size: 20px; } #posts .fc-album p + p { font-size: 15px; }
 .fc-long { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 0 26px; padding: 15px; }
 .fc-long .fc-img { grid-row: 1 / 3; height: auto; } .fc-long img { height: auto; max-height: 460px; } .fc-long .fc-text:first-child, .fc-long .fc-text:first-child + .fc-meta { grid-column: 1 / -1; } .fc-long .fc-text { align-self: center; } #posts .fc-long p { font-size: 22px; line-height: 1.35; } #posts .fc-long h2 { font-size: 30px; margin-bottom: 12px; }
 .fc-wide .fc-img { flex: none; height: auto; } .fc-wide img { height: auto; }
