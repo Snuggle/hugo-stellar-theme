@@ -1,0 +1,51 @@
+# When something is merged on staging, tests it and opens (or updates) a matching pull request on the main repo.
+# It never merges anything there.
+name: Copy to main repo
+
+on:
+  push:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copy-to-main
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    if: github.repository == 'snugg-ie/hugo-stellar-theme-test'
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/theme-tests.yml
+
+  copy:
+    needs: tests
+    # Copies even if a test fails, with the failure shown at the bottom of the pull request
+    if: "!cancelled() && needs.tests.result != 'skipped' && github.ref == 'refs/heads/master'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: report
+          path: ${{ runner.temp }}/report
+      - name: Open or update the pull request
+        env:
+          MAIN_TOKEN: ${{ secrets.MAIN_REPO_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          MAIN_REPO: Snuggle/hugo-stellar-theme
+          STAGING_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 .github/copy_to_main.py "$RUNNER_TEMP/report/report.md"

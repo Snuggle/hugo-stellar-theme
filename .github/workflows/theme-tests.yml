@@ -1,0 +1,80 @@
+# Tests each pull request on staging, and comments with the results and screenshots.
+# copy-to-main.yml also uses it to test what was merged.
+name: Theme tests
+
+on:
+  pull_request:
+    branches: ["master"]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.repository == 'snugg-ie/hugo-stellar-theme-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HUGO_VERSION: 0.158.0 # keep the same as hugo.yml
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Hugo
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/hugo.deb" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
+      - name: Install Playwright (it uses the runner's own Chrome)
+        run: npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright-core@1.63.0
+      - name: Run the checks
+        run: |
+          cd .github/tests
+          work="$RUNNER_TEMP/work"; results="$RUNNER_TEMP/results"
+          python3 check_live_photos.py "$results" > "$RUNNER_TEMP/live.log" 2>&1 & live=$!
+          python3 make_main_site.py "$work" "$results" || true
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node check_pages.js "$work" "$results" || true
+          python3 check_mixes.py "$work" "$results" || true
+          wait "$live" || true
+          cat "$RUNNER_TEMP/live.log"
+      - name: Write the report
+        run: python3 .github/tests/write_report.py "$RUNNER_TEMP/results" | tee "$GITHUB_STEP_SUMMARY"
+        shell: bash # stops with an error if the report does
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: results
+          path: ${{ runner.temp }}/results
+          retention-days: 14
+
+  # Kept apart from the tests, so only this small job can write to the repo
+  report:
+    needs: test
+    if: >-
+      !cancelled() && needs.test.result != 'skipped' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: results
+          path: ${{ runner.temp }}/results
+      - name: Save the screenshots and comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          gh auth setup-git
+          python3 .github/tests/publish_report.py "$RUNNER_TEMP/results"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: report
+          path: ${{ runner.temp }}/results/report.md
+          retention-days: 14
