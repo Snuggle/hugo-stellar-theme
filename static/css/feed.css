@@ -50,8 +50,8 @@
 #main.force-theme-dark .feed-plain .fc { --c: #351223; --ink: LavenderBlush; --edge: #53032b; }
 .feed-plain .fc:hover { border-color: #AA5A73; }
 #main.force-theme-dark .feed-plain .fc-meta .syndication a:hover { background: #ffffff26 !important; }
-@media (max-width: 900px) { .fc { --w: 6 !important; } .fc-album, .fc-long, .fc-thought, .fc-wide { --w: 12 !important; } .feed-mixed .fc-long, .feed-mixed .fc-thought { --w: 6 !important; } .fc-long { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .fc, .feed-mixed .fc-long, .feed-mixed .fc-thought { --w: 12 !important; } #main > #posts.main { padding: 2em 1em; } .fc-long { grid-template-columns: minmax(0, 1fr); padding: 11px; } .fc-long img { max-height: 420px; }
+@media (max-width: 900px) { .fc { --w: 6 !important; } .fc-album, .fc-long, .fc-thought, .fc-wide { --w: 12 !important; } .fc-stack, .feed-mixed .fc-long { --w: 6 !important; } .feed-mixed .fc[style="--w:12"] { --w: 12 !important; } .fc-long { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .fc, .fc-stack, .feed-mixed .fc-long { --w: 12 !important; } #main > #posts.main { padding: 2em 1em; } .fc-long { grid-template-columns: minmax(0, 1fr); padding: 11px; } .fc-long img { max-height: 420px; }
   .fc-n5 { grid-template-columns: 1fr 1fr; grid-auto-rows: 130px; } .fc-n5 a:first-child { grid-column: 1 / -1; } }
 #posts .fc p { padding: 0; } #posts .post-nav { margin-top: 2em; }
 
@@ -95,10 +95,14 @@
 /* A photo with a row to itself */
 @media (min-width: 901px) { .fc-photo[style="--w:12"] .fc-img { height: 460px; } }
 
+/* Short text posts stacked in the space of one card */
+.fc-stack { flex: var(--w) 1 calc((100% + var(--g)) * var(--w) / 12 - var(--g) - 1px); min-width: 0; display: flex; flex-direction: column; gap: var(--g); }
+.fc-stack > .fc { flex: 1 0 auto; }
+
 /* Projects page: titled posts stack like photo cards so they can share a row */
-.feed-mixed .fc-long { display: flex; padding: 11px; } .feed-mixed .fc-long .fc-img { flex: 1 0 240px; height: 240px; } .feed-mixed .fc-long img { height: 100%; } .feed-mixed .fc-long .fc-text { align-self: auto; }
+.feed-mixed .fc-long:not([style="--w:12"]) { display: flex; padding: 11px; } .feed-mixed .fc-long:not([style="--w:12"]) .fc-img { flex: 1 0 240px; height: 240px; } .feed-mixed .fc-long:not([style="--w:12"]) img { height: 100%; } .feed-mixed .fc-long:not([style="--w:12"]) .fc-text { align-self: auto; }
 .feed-mixed .fc-thought { padding: 11px; }
 
 /* Replies page */
 #posts .replies-title { margin: 0 0 18px; font-weight: 300; text-align: left; color: #3b0520; } #main.force-theme-dark #posts .replies-title { color: LavenderBlush; }
-#posts .fc-reply p + p { margin-top: 10px; } #posts .fc-reply .reply-to { color: var(--ink, #3b0520); } #posts .fc-reply .reply-to a { text-decoration: underline; }
+#posts .fc-reply p + p { margin-top: 10px; } #posts .fc-reply .reply-to { color: var(--ink, #3b0520); } #posts .fc-reply .reply-to a { text-decoration: underline; } .fc-reply .fc-meta { gap: 14px; } .fc-reply .reply-to { min-width: 0; text-align: right; overflow-wrap: anywhere; } .fc-reply .post-date { flex: none; }

@@ -1,8 +1,6 @@
 {{- /* The post feed. Small cards sit in rows of three; a leftover one or two
        are absorbed into a row of four or two, so rows always fill. */ -}}
 {{- $small := slice "video" "photo" "bare" -}}
-{{- /* "mixed" lets text posts share rows with photos, for pages with lots of short posts */ -}}
-{{- if .mixed }}{{ $small = slice "video" "photo" "bare" "thought" "long" }}{{ end -}}
 {{- $pins := len .pinned -}}
 {{- $pages := slice -}}
 {{- range .pinned }}{{ $pages = $pages | append . }}{{ end -}}
@@ -15,6 +13,8 @@
 {{- $n := len $kinds -}}
 {{- /* Cards are plain with a thin border unless "pastel_posts": true is set in config.json */ -}}
 <div class="feed{{ if .mixed }} feed-mixed{{ end }}{{ if ne site.Params.pastel_posts true }} feed-plain{{ end }}">
+{{- /* "mixed" is for pages with lots of short posts, which share rows with photos */ -}}
+{{- if .mixed }}{{ partial "feed-stacks.html" (dict "pages" $pages "kinds" $kinds "pins" $pins) }}{{ else -}}
 {{- range $i, $p := $pages -}}
   {{- $k := index $kinds $i -}}
   {{- $w := 12 -}}
@@ -29,6 +29,7 @@
     {{- if eq $run 1 }}{{ $w = 12 }}{{ end -}}
   {{- end -}}
   {{- partial "feed-card.html" (dict "page" $p "kind" $k "w" $w "c" (add 1 (mod $i 5)) "pin" (lt $i $pins)) -}}
+{{- end -}}
 {{- end -}}
 </div>
 <script>

@@ -1,0 +1,11 @@
+{{- $p := .page -}}
+<article class="h-entry fc fc-thought fc-reply fc-c{{ .c }}" style="--w:{{ .w }}">
+	<div class="fc-text">
+		{{ with $p.Title }}<h2 class="p-name"><a href="{{ $p.Permalink }}">{{ . }}</a></h2>{{ end }}
+		<div class="e-content">{{ $p.Content }}</div>
+	</div>
+	<div class="fc-meta">
+		<a href="{{ $p.Permalink }}" class="post-date u-url"><time class="dt-published" datetime="{{ $p.Date.Format "2006-01-02 15:04:05 -0700" }}">{{ $p.Date.Format "Jan 2, 2006" }}</time></a>
+		{{ with $p.Params.reply_to_url }}<span class="reply-to">Replying to <a href="{{ . }}" class="u-in-reply-to">{{ if eq $p.Params.reply_to_hostname "micro.blog" }}@{{ $p.Params.reply_to_username }}{{ else }}{{ $p.Params.reply_to_hostname }}{{ end }}</a></span>{{ end }}
+	</div>
+</article>

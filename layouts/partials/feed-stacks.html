@@ -1,0 +1,50 @@
+{{- /* The Projects feed. Photo cards sit three to a row, and short text posts stack up in the
+       space of one photo card, so nobody gets a big empty card. Takes pages and kinds. */ -}}
+{{- $pages := .pages }}{{ $kinds := .kinds }}{{ $pins := .pins }}{{ $n := len $pages -}}
+{{- $heights := slice -}}
+{{- range $i, $p := $pages -}}
+  {{- $h := 0.0 -}}
+  {{- if and (in (slice "thought" "long") (index $kinds $i)) (not (findRE `<img` $p.Content 1)) }}{{ $h = partial "text-height.html" (dict "page" $p "chars" 34) }}{{ end -}}
+  {{- $heights = $heights | append $h -}}
+{{- end -}}
+
+{{- /* 1. Sort posts into cells: one photo card, or a stack of up to three texts taken from the next few posts */ -}}
+{{- $cells := slice }}{{ $used := slice }}{{ $held := slice }}{{ $run := 0 -}}
+{{- range $i, $p := $pages }}{{ if not (in $used $i) -}}
+  {{- $h := index $heights $i }}{{ $ids := slice $i }}{{ $used = $used | append $i -}}
+  {{- $row := in (slice "album" "wide") (index $kinds $i) -}}
+  {{- if gt $h 0.0 -}}
+    {{- range $j := seq (add $i 1) (add $i 6) -}}
+      {{- if and (lt $j $n) (lt (len $ids) 3) (not (in $used $j)) -}}
+        {{- $hj := index $heights $j -}}
+        {{- if and (gt $hj 0.0) (or (lt $h 200.0) (le (add $h $hj) 390.0)) }}{{ $ids = $ids | append $j }}{{ $used = $used | append $j }}{{ $h = add $h $hj 16 }}{{ end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if and (eq (len $ids) 1) (lt $h 260.0) }}{{ $row = true }}{{ end -}}
+  {{- end -}}
+  {{- /* Full-width cards wait until the row in progress is finished */ -}}
+  {{- if $row }}{{ $held = $held | append (dict "ids" $ids "row" true) -}}
+  {{- else }}{{ $cells = $cells | append (dict "ids" $ids "row" false) }}{{ $run = add $run 1 }}{{ end -}}
+  {{- if eq (mod $run 3) 0 }}{{ range $held }}{{ $cells = $cells | append . }}{{ end }}{{ if $held }}{{ $run = 0 }}{{ end }}{{ $held = slice }}{{ end -}}
+{{- end }}{{ end -}}
+{{- range $held }}{{ $cells = $cells | append . }}{{ end -}}
+
+{{- /* 2. Three cells to a row; a leftover one or two are absorbed into a row of four or two */ -}}
+{{- $m := len $cells }}{{ $before := 0 -}}
+{{- range $i, $cell := $cells -}}
+  {{- $w := 12 -}}
+  {{- if .row }}{{ $before = 0 -}}
+  {{- else -}}
+    {{- $after := 0 }}{{ $go := true -}}
+    {{- range $c := after (add $i 1) $cells }}{{ if and $go (not $c.row) }}{{ $after = add $after 1 }}{{ else }}{{ $go = false }}{{ end }}{{ end -}}
+    {{- $all := add $before $after 1 }}{{ $w = 4 -}}
+    {{- if and (eq (mod $all 3) 1) (lt $after 4) }}{{ $w = 3 }}{{ end -}}
+    {{- if and (eq (mod $all 3) 2) (lt $after 2) }}{{ $w = 6 }}{{ end -}}
+    {{- if eq $all 1 }}{{ $w = 12 }}{{ end -}}
+    {{- $before = add $before 1 -}}
+  {{- end -}}
+  {{- $stack := gt (len .ids) 1 -}}
+  {{- if $stack }}<div class="fc-stack" style="--w:{{ $w }}">{{ end -}}
+  {{- range .ids }}{{ partial "feed-card.html" (dict "page" (index $pages .) "kind" (index $kinds .) "w" $w "c" (add 1 (mod . 5)) "pin" (lt . $pins)) }}{{ end -}}
+  {{- if $stack }}</div>{{ end -}}
+{{- end -}}
