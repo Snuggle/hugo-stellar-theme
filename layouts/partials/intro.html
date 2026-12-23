@@ -6,9 +6,6 @@
       </header>
       <p class="p-summary p-note">{{ .Site.Params.intro.description | markdownify }}</p>
       <ul class="actions vertical">
-      	<li style="padding: 0;">
-      		  {{ partial "status-update.html" }}
-      	</li>
         {{range $button := .Site.Params.intro.action }}
           <li style="padding: 0;">
             <a href="{{ $button.href }}" class="button {{ $button.customClass }}">{{ $button.buttontext }}</a>
@@ -17,7 +14,8 @@
       </ul>
     </div>
     {{ if .Site.Params.intro.image }}
-    <div style="display: flex; flex-direction: column; align-items: center;">
+    <div class="intro-portrait" style="display: flex; flex-direction: column; align-items: center;">
+      {{ partial "status-update.html" }}
       <span class="image"><picture>  <img class="u-photo" src="{{ .Site.Params.intro.image }}" alt="Evie Snuggle's portrait with a garden behind" /></picture></span>
 	</div>
     {{ end }}
