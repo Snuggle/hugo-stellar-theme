@@ -1,7 +1,8 @@
-{{- /* The Projects feed. Photo cards sit three to a row, and short text posts stack up in the
-       space of one photo card, so nobody gets a big empty card. Takes pages and kinds. */ -}}
+{{- /* The feed, with stacks. Photo cards sit three to a row, and short text posts stack up in the
+       space of one photo card, so nobody gets a big empty card. Takes pages, kinds and pins;
+       wide_titles gives titled posts with a picture a full row. */ -}}
 {{- $pages := .pages }}{{ $kinds := .kinds }}{{ $pins := .pins }}{{ $n := len $pages -}}
-{{- $heights := slice -}}
+{{- $wide := .wide_titles }}{{ $heights := slice -}}
 {{- range $i, $p := $pages -}}
   {{- $h := 0.0 -}}
   {{- if and (in (slice "thought" "long") (index $kinds $i)) (not (findRE `<img` $p.Content 1)) }}{{ $h = partial "text-height.html" (dict "page" $p "chars" 34) }}{{ end -}}
@@ -12,7 +13,8 @@
 {{- $cells := slice }}{{ $used := slice }}{{ $held := slice }}{{ $run := 0 -}}
 {{- range $i, $p := $pages }}{{ if not (in $used $i) -}}
   {{- $h := index $heights $i }}{{ $ids := slice $i }}{{ $used = $used | append $i -}}
-  {{- $row := in (slice "album" "wide") (index $kinds $i) -}}
+  {{- $row := in (slice "album" "wide") (index $kinds $i) }}{{ $lone := false -}}
+  {{- if and $wide (eq (index $kinds $i) "long") (eq $h 0.0) }}{{ $row = true }}{{ end -}}
   {{- if gt $h 0.0 -}}
     {{- range $j := seq (add $i 1) (add $i 6) -}}
       {{- if and (lt $j $n) (lt (len $ids) 3) (not (in $used $j)) -}}
@@ -20,10 +22,11 @@
         {{- if and (gt $hj 0.0) (or (lt $h 200.0) (le (add $h $hj) 390.0)) }}{{ $ids = $ids | append $j }}{{ $used = $used | append $j }}{{ $h = add $h $hj 16 }}{{ end -}}
       {{- end -}}
     {{- end -}}
-    {{- if and (eq (len $ids) 1) (lt $h 260.0) }}{{ $row = true }}{{ end -}}
+    {{- if and (eq (len $ids) 1) (lt $h 260.0) }}{{ $lone = true }}{{ end -}}
   {{- end -}}
-  {{- /* Full-width cards wait until the row in progress is finished */ -}}
-  {{- if $row }}{{ $held = $held | append (dict "ids" $ids "row" true) -}}
+  {{- /* A short text post left on its own gets a slim full row, once the row in progress is finished */ -}}
+  {{- if $lone }}{{ $held = $held | append (dict "ids" $ids "row" true) -}}
+  {{- else if $row }}{{ range $held }}{{ $cells = $cells | append . }}{{ end }}{{ $held = slice }}{{ $run = 0 }}{{ $cells = $cells | append (dict "ids" $ids "row" true) -}}
   {{- else }}{{ $cells = $cells | append (dict "ids" $ids "row" false) }}{{ $run = add $run 1 }}{{ end -}}
   {{- if eq (mod $run 3) 0 }}{{ range $held }}{{ $cells = $cells | append . }}{{ end }}{{ if $held }}{{ $run = 0 }}{{ end }}{{ $held = slice }}{{ end -}}
 {{- end }}{{ end -}}

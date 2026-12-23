@@ -38,7 +38,7 @@
 					{{ partial "lately.html" (first 4 $rest) }}
 					{{ $rest = after 4 $rest }}
 					{{ end }}
-					{{ partial "feed.html" (dict "pages" $rest "pinned" (cond $paginator.HasPrev slice $pinned)) }}
+					{{ partial "feed.html" (dict "pages" $rest "pinned" (cond $paginator.HasPrev slice $pinned) "mixed" true "wide_titles" true) }}
           <div class="post-nav">
             {{ if $paginator.HasPrev }}
             <span class="prev">

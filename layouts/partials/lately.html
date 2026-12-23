@@ -1,11 +1,21 @@
-{{- /* The four newest posts: one large, one medium and two small. Long text is cut to fit each space. */ -}}
-{{- $lead := index . 0 -}}
-{{- $words := or (eq (partial "feed-kind.html" $lead) "thought") (and (eq (partial "feed-kind.html" $lead) "long") (not (findRE `<img` $lead.Content 1))) -}}
-<div class="feed lately{{ if $words }} lately-text{{ end }}{{ if ne site.Params.pastel_posts true }} feed-plain{{ end }}">
+{{- /* The four newest posts: one large, one medium and two small. Long text is cut to fit each space.
+       Posts without a picture take only the height their words need, and photos get the rest. */ -}}
+{{- $words := slice -}}
+{{- range . }}{{ $k := partial "feed-kind.html" . }}{{ $words = $words | append (or (eq $k "thought") (and (eq $k "long") (not (findRE `<img` .Content 1)))) }}{{ end -}}
+{{- $class := cond (index $words 0) " lately-text" "" -}}
+{{- $texts := 0 }}{{ range after 1 $words }}{{ if . }}{{ $texts = add $texts 1 }}{{ end }}{{ end -}}
+{{- $list := or (index $words 2) (index $words 3) -}}
+{{- $rows := slice }}{{ range after 1 $words }}{{ $rows = $rows | append (cond . "auto" "minmax(0, 1fr)") }}{{ end -}}
+{{- if $texts -}}
+  {{- $class = print $class " lately-mix" -}}
+  {{- if $list }}{{ $class = print $class " lately-list" }}{{ else }}{{ $rows = slice "auto" "minmax(0, 1fr)" }}{{ end -}}
+  {{- if eq $texts 3 }}{{ $class = print $class " lately-words" }}{{ $rows = slice "repeat(3, auto)" }}{{ end -}}
+{{- end -}}
+<div class="feed lately{{ $class }}{{ if ne site.Params.pastel_posts true }} feed-plain{{ end }}"{{ if $texts }} style="{{ printf "--rows: %s; --span: %d" (delimit $rows " ") (div 6 (math.Max 1 (sub 3 $texts)) | int) | safeCSS }}"{{ end }}>
 {{- range $i, $p := . -}}
   {{- $k := partial "feed-kind.html" $p -}}
   {{- $max := index (slice 200 110 60 60) $i -}}
-  {{- if eq $k "thought" }}{{ $max = index (slice 420 260 110 110) $i }}{{ else if and (eq $k "long") (not (findRE `<img` $p.Content 1)) }}{{ $max = index (slice 380 130 60 60) $i }}{{ end -}}
-  {{- partial "feed-card.html" (dict "page" $p "kind" $k "w" 6 "c" (add 1 $i) "eager" (eq $i 0) "max" $max "pics" (index (slice 5 3 1 1) $i)) -}}
+  {{- if index $words $i }}{{ $max = cond (eq $k "thought") (index (slice 420 200 200 200) $i) (index (slice 380 130 130 130) $i) }}{{ end -}}
+  {{- partial "feed-card.html" (dict "page" $p "kind" $k "w" 6 "c" (add 1 $i) "eager" (eq $i 0) "max" $max "pics" (index (slice 5 3 1 1) $i) "class" (cond (and (index $words $i) (gt $i 0)) " fc-words" "")) -}}
 {{- end -}}
 </div>

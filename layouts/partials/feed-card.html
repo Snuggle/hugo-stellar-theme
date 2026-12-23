@@ -10,7 +10,7 @@
 {{- $plain := $p.Plain | htmlUnescape | strings.TrimSpace -}}
 {{- with .max }}{{ if gt (strings.RuneCount $plain) . }}{{ $text = printf "<p>%s</p>" ($plain | truncate . | htmlEscape) }}{{ end }}{{ end -}}
 {{- $pics := .pics | default 5 -}}
-<article class="h-entry fc fc-{{ $k }} fc-c{{ .c }}" style="--w:{{ .w }}">
+<article class="h-entry fc fc-{{ $k }} fc-c{{ .c }}{{ .class }}" style="--w:{{ .w }}">
 {{- if eq $k "video" }}
   <a class="fc-play" href="{{ $p.Permalink }}" aria-label="Watch {{ $p.Title }}">
     {{- with findRESubmatch `poster="([^"]*)"` $p.Content 1 }}<img src="{{ index (index . 0) 1 }}" alt=""{{ $lazy | safeHTMLAttr }}>{{ end -}}

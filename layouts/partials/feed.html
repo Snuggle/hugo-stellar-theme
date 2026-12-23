@@ -14,7 +14,7 @@
 {{- /* Cards are plain with a thin border unless "pastel_posts": true is set in config.json */ -}}
 <div class="feed{{ if .mixed }} feed-mixed{{ end }}{{ if ne site.Params.pastel_posts true }} feed-plain{{ end }}">
 {{- /* "mixed" is for pages with lots of short posts, which share rows with photos */ -}}
-{{- if .mixed }}{{ partial "feed-stacks.html" (dict "pages" $pages "kinds" $kinds "pins" $pins) }}{{ else -}}
+{{- if .mixed }}{{ partial "feed-stacks.html" (dict "pages" $pages "kinds" $kinds "pins" $pins "wide_titles" .wide_titles) }}{{ else -}}
 {{- range $i, $p := $pages -}}
   {{- $k := index $kinds $i -}}
   {{- $w := 12 -}}
