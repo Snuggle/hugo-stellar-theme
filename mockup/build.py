@@ -7,7 +7,7 @@ def page(title,desc,body):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Quicksand:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css"></head><body>
 {body}
-<script src="site.js"></script></body></html>
+<script src="draw.js"></script><script src="site.js"></script></body></html>
 '''
 NAV='''<nav class="in"><a class="logo" href="index.html"><img src="img/sprinkles.svg" alt="">snugg.ie</a>
 <a class="lnk" href="index.html#lately">Posts</a><a class="lnk" href="index.html#projects">Projects</a><a class="lnk" href="index.html#photos">Photos</a><a class="lnk" href="index.html#cats">Cats</a><button id="theme">Lights</button></nav>'''
@@ -18,16 +18,16 @@ FOOT='''<footer class="ice"><div class="topdrip"><svg class="drip" aria-hidden="
 <li><a rel="me" href="https://snuggle.link/threads">Threads<small>@snugg.ie</small></a></li><li><a rel="me" href="https://snuggle.link/github">GitHub<small>@snuggle</small></a></li></ul></div>
 <div><h3>Subscribe to my newsletter!</h3><form><input id="email" type="email" aria-label="Your email address" placeholder="Your email address"><button class="btn">Subscribe</button></form></div></div>
 <div class="end"><a href="https://snugg.ie/feed.xml">RSS</a><a href="https://snugg.ie/feed.json">JSON</a><a href="https://snugg.ie/archive/">Archive</a><a href="https://snugg.ie/replies/">Replies</a><span>Design mockup. Posts are real, from snugg.ie.</span></div></div></footer>'''
-U='https://snugg.ie/uploads/2026/'
+U='img/'
 notes=[('Feb 20, 2026','Starting off the new year with some beginner’s Chinese calligraphy! This is: 福 (fú) meaning: good fortune'),
 ('Feb 2, 2026','Been playing around with setting up a Talos Linux-based kubernetes cluster recently, although I’ve found distributed storage very difficult to …'),
 ('Jan 8, 2026','Can’t believe it has been a whole week into the new year 2026 already. I need to catch up!'),
 ('Jan 1, 2026','New year, new ducks!')]
-roll=[('22454-m.jpg','A brown cat is resting comfortably on a fluffy, white textured bed.','Dec 18, 2026','#ff9db4'),
-('pxl-20261119-124243926.mp-m.jpg','A bowl of green broccoli-stilton soup and a slice of bread on a wooden table.','Batch made a lot of broccoli-stilton soup!','#a8dc8c'),
-('https-snugg.ie-uploads-2026-9e4c495847-m.jpg','A brown cat is sitting inside a black cardboard box.','May 28, 2026','#ffd34e'),
-('dsc08592-m.jpg','A canal with boats is partially shaded by a bridge, surrounded by greenery.','Went on a hike along some canals!','#9cc9ff'),
-('img-2432-m.jpg','A soft, gray elephant plush toy is in the foreground, with a wooden dresser behind.','Selfies from stuffed friends','#e6c2f0')]
+roll=[('p02.webp','A brown cat is resting comfortably on a fluffy, white textured bed.','Dec 18, 2026','#ff9db4'),
+('p04.webp','A bowl of green broccoli-stilton soup and a slice of bread on a wooden table.','Batch made a lot of broccoli-stilton soup!','#a8dc8c'),
+('p08.webp','A brown cat is sitting inside a black cardboard box.','May 28, 2026','#ffd34e'),
+('p09.webp','A lush, green field stretches under a cloudy sky.','Went on a hike along some canals!','#9cc9ff'),
+('p14.webp','A soft, gray elephant plush toy is in the foreground, with a wooden dresser behind.','Selfies from stuffed friends','#e6c2f0')]
 rows=[('Feb 2, 2026','Talos Linux kubernetes cluster','Three nodes, and a search for distributed storage that likes spinning disks.'),
 ('Mar 3, 2025','It works! It works!','3-node cluster is up'),
 ('Feb 17, 2025','Amateur radio','Time to start studying for an amateur radio license!'),
@@ -43,7 +43,7 @@ home=f'''<header class="ice">{NAV}<div class="in hero"><div><h1>Hey there! Welco
 <p>My name is Evie, but online I go by @snuggle. I work in tech as a site reliability engineer (SRE), always herding computers around with code!</p>
 <div class="status"><img src="img/avatar.webp" alt="Evie waving"><div><b>Available</b>from status.lol</div></div>
 <div class="btns"><a class="btn" href="#projects">View my projects!</a><a class="btn alt" href="#lately">Read the latest</a></div></div>
-<svg id="cake" class="cake" viewBox="0 -70 640 740" role="img" aria-label="A three-tier cake made of servers, iced and covered in sprinkles. A brown tabby cat in a Santa hat sits on top with icing on its chin, and there is a bite missing from the middle tier."></svg></div>{DRIP}</header>
+<svg id="cake" class="cake" viewBox="0 -70 640 740" role="img" aria-label="A three-tier cake made of servers, iced and covered in sprinkles. Monty, a brown Burmese cat, in a Santa hat sits on top with icing on its chin, and there is a bite missing from the middle tier."></svg></div>{DRIP}</header>
 <main><section class="in sec first" id="lately"><div class="head"><h2>Lately</h2><a href="https://snugg.ie/archive/">All posts</a></div>
 <div class="lately"><article class="lead"><div class="pic"><img src="img/gruffalo.webp" alt="Amazon checkout for a £9.97 Gruffalo soft toy, with the Place Order buttons covered by a browser extension that says No money for this yet."></div>
 <p>Today’s tech project: a browser extension that checks my budget and hides the ‘Buy Now’ button if I cannot afford it. The Gruffalo will have to wait!</p><time>Dec 22, 2026</time></article>
@@ -57,7 +57,7 @@ home=f'''<header class="ice">{NAV}<div class="in hero"><div><h1>Hey there! Welco
 <ul class="rows">{j(f'<li><time>{d}</time><h3>{t}</h3><p>{p}</p></li>' for d,t,p in rows)}</ul></div></section>
 <section class="in sec cats" id="cats"><div><h2>Cat incident log</h2><p style="margin-top:16px">Every outage has a root cause. Here it is usually Monty.</p><svg id="mug" viewBox="160 -60 330 400" aria-hidden="true"></svg></div>
 <ul class="log">{j(f'<li><time>{d}</time><b>{t}</b><span class="sev {"x" if s=="Major" else ""}">{s}</span></li>' for d,t,s in log)}</ul></section></main>{FOOT}'''
-open('index.html','w').write(page('Snugg.ie redesign','Mockup of a redesigned personal blog homepage. Pink icing drips from the header, beside a cake made of servers with a tabby cat on top. Sections for recent posts, photos, projects and a cat incident log.',home))
+open('index.html','w').write(page('Snugg.ie redesign','Mockup of a redesigned personal blog homepage. Pink icing drips from the header, beside a cake made of servers with a brown cat on top. Sections for recent posts, photos, projects and a cat incident log.',home))
 led='<i class="led"></i>'
 rack=f'''<div>Unifi Dream Machine Pro{led}</div><div>Cisco Meraki MS225-48FP{led}</div><div class="silver">Silver patch panel</div><div class="blank one"></div><div class="off">Cisco Meraki MX100 (unused){led}</div><div class="off">Homebrew Opnsense router (unused){led}</div><div class="blank">10 blanking plates</div>
 <div class="srv"><span>cuddle server<small>4c/4t Intel Xeon E3-1225v2, 14 GiB DDR3</small></span>{led}</div><div class="srv"><span>hug server<small>16c/32t 2x Intel E5-2630v3, 64 GiB DDR4</small></span>{led}</div><div class="ups"><span>Eaton 5PX 1500 UPS</span>{led}</div>'''
