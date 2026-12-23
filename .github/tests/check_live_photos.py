@@ -26,12 +26,13 @@ with ThreadPoolExecutor(8) as pool:
     found = {}
     for page, html in zip(pages, pool.map(curl, pages)):
         for tag in re.findall(r'<img[^>]*>', ' '.join(re.findall(r'<article.*?</article>', html, re.S))):
-            for address in re.findall(r'(?:src="|srcset="|, )(https://snugg\.ie/uploads/[^" ]+)', tag):
+            for address in re.findall(r'(?:src="|srcset="|, )(https://(?:snugg\.ie/uploads|cdn\.uploads\.micro\.blog)/[^" ]+)', tag):
                 found.setdefault(address, page)
     codes = list(pool.map(status, found))
-missing = [f'{address} on {found[address]}' for address, code in codes if code in ('404', '410')]
-unsure = sum(code not in ('200', '404', '410') for _, code in codes)
-checked = f'{len(codes) - unsure} photo files on snugg.ie as it is now' + (f' ({unsure} more did not answer)' if unsure else '')
+# 000 means no answer, such as a redirect to an address that no longer exists
+missing = [f'{address} on {found[address]}{" (no answer)" if code == "000" else ""}' for address, code in codes if code in ('404', '410', '000')]
+unsure = sum(code not in ('200', '404', '410', '000') for _, code in codes)
+checked = f'{len(codes) - unsure} photo files on snugg.ie as it is now' + (f' ({unsure} more could not be checked)' if unsure else '')
 if not codes:
     checked = 'photos on snugg.ie (the site could not be read this time)'
 json.dump({'checked': checked, 'problems': missing}, open(results + '/live.json', 'w'))
