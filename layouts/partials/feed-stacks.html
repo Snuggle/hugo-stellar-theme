@@ -10,7 +10,7 @@
 {{- end -}}
 
 {{- /* 1. Sort posts into cells: one photo card, or a stack of up to three texts taken from the next few posts */ -}}
-{{- $cells := slice }}{{ $used := slice }}{{ $held := slice }}{{ $run := 0 -}}
+{{- $cells := slice }}{{ $used := slice -}}
 {{- range $i, $p := $pages }}{{ if not (in $used $i) -}}
   {{- $h := index $heights $i }}{{ $ids := slice $i }}{{ $used = $used | append $i -}}
   {{- $row := in (slice "album" "wide") (index $kinds $i) }}{{ $lone := false -}}
@@ -24,28 +24,41 @@
     {{- end -}}
     {{- if and (eq (len $ids) 1) (or (lt $h 260.0) (gt $h 480.0)) }}{{ $lone = true }}{{ end -}}
   {{- end -}}
-  {{- /* A short text post left on its own, or a very long one, gets a full row, once the row in progress is finished */ -}}
-  {{- if $lone }}{{ $held = $held | append (dict "ids" $ids "row" true) -}}
-  {{- else if $row }}{{ range $held }}{{ $cells = $cells | append . }}{{ end }}{{ $held = slice }}{{ $run = 0 }}{{ $cells = $cells | append (dict "ids" $ids "row" true) -}}
-  {{- else }}{{ $cells = $cells | append (dict "ids" $ids "row" false) }}{{ $run = add $run 1 }}{{ end -}}
-  {{- if eq (mod $run 3) 0 }}{{ range $held }}{{ $cells = $cells | append . }}{{ end }}{{ if $held }}{{ $run = 0 }}{{ end }}{{ $held = slice }}{{ end -}}
+  {{- $cells = $cells | append (dict "ids" $ids "row" (or $row $lone) "album" (eq (index $kinds $i) "album") "photo" (in (slice "photo" "bare" "video") (index $kinds $i))) -}}
 {{- end }}{{ end -}}
-{{- range $held }}{{ $cells = $cells | append . }}{{ end -}}
 
-{{- /* 2. Three cells to a row; a leftover one or two are absorbed into a row of four or two */ -}}
-{{- $m := len $cells }}{{ $before := 0 -}}
-{{- range $i, $cell := $cells -}}
-  {{- $w := 12 -}}
-  {{- if .row }}{{ $before = 0 -}}
+{{- /* 2. Set the widths out of 12, keeping to three columns (4 each). Full-width cards wait for the row
+       in progress to fill; an album can take two columns instead. Leftovers at the end take two. */ -}}
+{{- $out := slice }}{{ $line := slice }}{{ $wait := slice }}{{ $full := false -}}
+{{- range $cell := $cells -}}
+  {{- if .row -}}
+    {{- if and (eq (len $line) 1) .album (not $wait) -}}
+      {{- $out = $out | append (merge (index $line 0) (dict "w" 4)) (merge . (dict "w" 8)) }}{{ $line = slice }}{{ $full = false -}}
+    {{- else if $line }}{{ $wait = $wait | append . -}}
+    {{- else }}{{ $out = $out | append (merge . (dict "w" 12)) }}{{ $full = false }}{{ end -}}
   {{- else -}}
-    {{- $after := 0 }}{{ $go := true -}}
-    {{- range $c := after (add $i 1) $cells }}{{ if and $go (not $c.row) }}{{ $after = add $after 1 }}{{ else }}{{ $go = false }}{{ end }}{{ end -}}
-    {{- $all := add $before $after 1 }}{{ $w = 4 -}}
-    {{- if and (eq (mod $all 3) 1) (lt $after 4) }}{{ $w = 3 }}{{ end -}}
-    {{- if and (eq (mod $all 3) 2) (lt $after 2) }}{{ $w = 6 }}{{ end -}}
-    {{- if eq $all 1 }}{{ $w = 12 }}{{ end -}}
-    {{- $before = add $before 1 -}}
+    {{- $line = $line | append . -}}
+    {{- if eq (len $line) 3 -}}
+      {{- range $line }}{{ $out = $out | append (merge . (dict "w" 4)) }}{{ end }}{{ $line = slice }}{{ $full = true -}}
+      {{- range $wait }}{{ $out = $out | append (merge . (dict "w" 12)) }}{{ $full = false }}{{ end }}{{ $wait = slice -}}
+    {{- end -}}
   {{- end -}}
+{{- end -}}
+{{- if and (eq (len $line) 1) $full }}{{ $line = after (sub (len $out) 3) $out | append (index $line 0) }}{{ $out = first (sub (len $out) 3) $out }}{{ end -}}
+{{- $k := len $line -}}
+{{- if eq $k 1 }}{{ $out = $out | append (merge (index $line 0) (dict "w" 12)) }}{{ end -}}
+{{- if ge $k 2 -}}
+  {{- $big := cond (and (index $line 1).photo (not (index $line 0).photo)) 1 0 -}}
+  {{- $out = $out | append (merge (index $line 0) (dict "w" (cond (eq $big 0) 8 4))) (merge (index $line 1) (dict "w" (cond (eq $big 1) 8 4))) -}}
+{{- end -}}
+{{- if eq $k 4 -}}
+  {{- $big := cond (and (index $line 2).photo (not (index $line 3).photo)) 2 3 -}}
+  {{- $out = $out | append (merge (index $line 2) (dict "w" (cond (eq $big 2) 8 4))) (merge (index $line 3) (dict "w" (cond (eq $big 3) 8 4))) -}}
+{{- end -}}
+{{- range $wait }}{{ $out = $out | append (merge . (dict "w" 12)) }}{{ end -}}
+
+{{- range $out -}}
+  {{- $w := .w -}}
   {{- $stack := gt (len .ids) 1 -}}
   {{- if $stack }}<div class="fc-stack" style="--w:{{ $w }}">{{ end -}}
   {{- range .ids }}{{ partial "feed-card.html" (dict "page" (index $pages .) "kind" (index $kinds .) "w" $w "c" (add 1 (mod . 5)) "pin" (lt . $pins)) }}{{ end -}}
