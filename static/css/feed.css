@@ -128,6 +128,9 @@
 .fc-stack { flex: var(--w) 1 calc((100% + var(--g)) * var(--w) / 12 - var(--g) - 1px); min-width: 0; display: flex; flex-direction: column; gap: var(--g); }
 .fc-stack > .fc { flex: 1 0 auto; }
 
+/* A photo across two columns */
+@media (min-width: 901px) { .fc-photo[style="--w:8"] .fc-img, .fc-video[style="--w:8"] .fc-play { flex-basis: 340px; } .fc-bare[style="--w:8"] { min-height: 420px; } }
+
 /* Titled posts stack like photo cards so they can share a row */
 .feed-mixed .fc-long:not([style="--w:12"]) { display: flex; padding: 11px; } .feed-mixed .fc-long:not([style="--w:12"]) .fc-img { flex: 1 0 240px; height: 240px; } .feed-mixed .fc-long:not([style="--w:12"]) img { height: 100%; } .feed-mixed .fc-long:not([style="--w:12"]) .fc-text { align-self: auto; }
 .feed-mixed .fc-thought { padding: 11px; }
