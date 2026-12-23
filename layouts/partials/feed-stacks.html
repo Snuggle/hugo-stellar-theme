@@ -19,12 +19,12 @@
     {{- range $j := seq (add $i 1) (add $i 6) -}}
       {{- if and (lt $j $n) (lt (len $ids) 3) (not (in $used $j)) -}}
         {{- $hj := index $heights $j -}}
-        {{- if and (gt $hj 0.0) (or (lt $h 200.0) (le (add $h $hj) 390.0)) }}{{ $ids = $ids | append $j }}{{ $used = $used | append $j }}{{ $h = add $h $hj 16 }}{{ end -}}
+        {{- if and (gt $hj 0.0) (le (add $h $hj) (cond (lt $h 200.0) 480.0 390.0)) }}{{ $ids = $ids | append $j }}{{ $used = $used | append $j }}{{ $h = add $h $hj 16 }}{{ end -}}
       {{- end -}}
     {{- end -}}
-    {{- if and (eq (len $ids) 1) (lt $h 260.0) }}{{ $lone = true }}{{ end -}}
+    {{- if and (eq (len $ids) 1) (or (lt $h 260.0) (gt $h 480.0)) }}{{ $lone = true }}{{ end -}}
   {{- end -}}
-  {{- /* A short text post left on its own gets a slim full row, once the row in progress is finished */ -}}
+  {{- /* A short text post left on its own, or a very long one, gets a full row, once the row in progress is finished */ -}}
   {{- if $lone }}{{ $held = $held | append (dict "ids" $ids "row" true) -}}
   {{- else if $row }}{{ range $held }}{{ $cells = $cells | append . }}{{ end }}{{ $held = slice }}{{ $run = 0 }}{{ $cells = $cells | append (dict "ids" $ids "row" true) -}}
   {{- else }}{{ $cells = $cells | append (dict "ids" $ids "row" false) }}{{ $run = add $run 1 }}{{ end -}}

@@ -6,4 +6,7 @@
 {{- if and $p.Title (ne $p.Type "reply") }}{{ $words = $p.Summary | plainify | htmlUnescape | truncate 220 }}{{ if not (in $p.RawContent "<!--more-->") }}{{ $h = add $h 34 }}{{ end }}{{ end -}}
 {{- with $p.Title }}{{ $h = add $h 8 (mul 27 (math.Ceil (div (strings.RuneCount .) (mul $per 0.75)))) }}{{ end -}}
 {{- range split $words "\n" }}{{ with strings.TrimSpace . }}{{ $h = add $h (mul 24 (math.Ceil (div (strings.RuneCount .) $per))) }}{{ end }}{{ end -}}
+{{- /* Room for players and embeds */ -}}
+{{- if in $p.Content "<audio" }}{{ $h = add $h 62 }}{{ end -}}
+{{- if or (in $p.Content "<iframe") (in $p.Content "bluesky-embed") }}{{ $h = add $h 300 }}{{ end -}}
 {{- return $h -}}

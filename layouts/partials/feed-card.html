@@ -4,18 +4,23 @@
 {{- /* Photos load as they near the screen, except in the first card, which is on show straight away */ -}}
 {{- $lazy := cond .eager "" ` loading="lazy"` -}}
 {{- $html = $html | replaceRE `(<img[^>]*?)\sloading="[^"]*"` "${1}" | replaceRE `<img` (printf `<img%s` $lazy) -}}
-{{- $imgs := findRE `<img[^>]*>` $html -}}
-{{- $text := cond $cut (string $p.Summary) (string $html) | replaceRE `<img[^>]*>` "" | replaceRE `(?s)<video.*?</video>` "" | replaceRE `<a href="https://youtu\.be[^>]*>.*?</a>` "" | replaceRE `<p>\s*</p>` "" -}}
+{{- $imgs := findRE `<img(?:"[^"]*"|'[^']*'|[^>"'])*>` $html -}}
+{{- /* Under a video, the bare link to its YouTube copy is left out. YouTube links anywhere else stay. */ -}}
+{{- if eq $k "video" }}{{ $html = $html | replaceRE `(?s)<p>\s*<a [^>]*href="https://youtu\.be[^>]*>\s*(https://)?youtu\.be/[^<]*</a>\s*</p>` "" }}{{ end -}}
+{{- $audio := delimit (findRE `(?s)<audio.*?</audio>` $html) "" -}}
+{{- $text := cond $cut (string $p.Summary) (string $html) | replaceRE `<img(?:"[^"]*"|'[^']*'|[^>"'])*>` "" | replaceRE `(?s)<video.*?</video>` "" | replaceRE `<p>\s*</p>` "" -}}
 {{- /* Lately cards have a fixed height, so longer text there is cut short */ -}}
-{{- $plain := $p.Plain | htmlUnescape | strings.TrimSpace -}}
-{{- with .max }}{{ if gt (strings.RuneCount $plain) . }}{{ $text = printf "<p>%s</p>" ($plain | truncate . | htmlEscape) }}{{ end }}{{ end -}}
+{{- $plain := $text | plainify | htmlUnescape | strings.TrimSpace }}{{ $long := false -}}
+{{- $max := .max | default (cond (and (eq $k "video") (ne $p.Title "")) 220 0) -}}
+{{- with $max }}{{ if gt (strings.RuneCount $plain) . }}{{ $long = true }}{{ $text = printf "<p>%s</p>%s" ($plain | truncate .) $audio }}{{ end }}{{ end -}}
 {{- $pics := .pics | default 5 -}}
 <article class="h-entry fc fc-{{ $k }} fc-c{{ .c }}{{ .class }}" style="--w:{{ .w }}">
 {{- if eq $k "video" }}
-  <a class="fc-play" href="{{ $p.Permalink }}" aria-label="Watch {{ $p.Title }}">
+  <a class="fc-play" href="{{ $p.Permalink }}" aria-label="Watch {{ $p.Title | default "video" }}">
     {{- with findRESubmatch `poster="([^"]*)"` $p.Content 1 }}<img src="{{ index (index . 0) 1 }}" alt=""{{ $lazy | safeHTMLAttr }}>{{ end -}}
     <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff"/><path d="M40 29v42l34-21z" fill="#3b0520" stroke="#3b0520" stroke-width="6" stroke-linejoin="round"/></svg></a>
-  <h2 class="p-name"><a href="{{ $p.Permalink }}">{{ $p.Title }}</a></h2>
+  {{- with $p.Title }}<h2 class="p-name"><a href="{{ $p.Permalink }}">{{ . }}</a></h2>{{ end }}
+  {{- if $plain }}<div class="fc-text p-summary">{{ $text | safeHTML }}{{ if and $p.Title (or $long $cut) }}<p><a class="read-more" href="{{ $p.Permalink }}">{{ if templates.Exists "partials/microhook-read-more-text.html" }}{{ partial "microhook-read-more-text.html" $p }}{{ else }}Read More →{{ end }}</a></p>{{ end }}</div>{{ end }}
 {{- else if eq $k "album" }}
   <div class="fc-pics fc-n{{ math.Min $pics (len $imgs) }}">{{ range $i, $m := first $pics $imgs }}<a href="{{ $p.Permalink }}">{{ $m | safeHTML }}{{ if eq $pics 1 }}<b class="fc-count">{{ len $imgs }} photos</b>{{ else if and (eq (add $i 1) $pics) (gt (len $imgs) $pics) }}<b>+{{ sub (len $imgs) $pics }} more</b>{{ end }}</a>{{ end }}</div>
   <div class="fc-text p-summary">{{ $text | safeHTML }}</div>
@@ -23,7 +28,7 @@
   {{- with $imgs }}<a class="fc-img" href="{{ $p.Permalink }}">{{ index . 0 | safeHTML }}</a>{{ end }}
   {{- if ne $k "bare" }}
   <div class="fc-text p-summary">
-    {{- if $p.Title }}<h2 class="p-name"><a href="{{ $p.Permalink }}">{{ $p.Title }}</a></h2><p>{{ $p.Summary | plainify | truncate (.max | default 220) }}</p>
+    {{- if $p.Title }}<h2 class="p-name"><a href="{{ $p.Permalink }}">{{ $p.Title }}</a></h2><p>{{ $p.Summary | plainify | truncate (.max | default 220) }}</p>{{ $audio | safeHTML }}
     {{- with $p.Params.audio }}<script src="https://micro.blog/narration.js?url={{ . }}"></script>{{ end }}
     {{- else }}{{ $text | safeHTML }}{{ end -}}
     {{- if or $p.Title $cut }}<p><a class="read-more" href="{{ $p.Permalink }}">{{ if templates.Exists "partials/microhook-read-more-text.html" }}{{ partial "microhook-read-more-text.html" $p }}{{ else }}Read More →{{ end }}</a></p>{{ end }}

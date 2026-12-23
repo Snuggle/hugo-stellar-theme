@@ -24,7 +24,7 @@
 		'blockquote', 'figcaption', 'label', 'time',
 		'td', 'th', 'input', 'textarea',
 		'img', 'picture', 'svg',
-		'[data-masonry]' // treat the whole masonry grid as one block, not its gutters
+		'.feed' // treat the whole post feed as one block, not its gutters
 	].join(',');
 
 	var OBSTACLE_PADDING = 14;  // breathing room kept around content (px)

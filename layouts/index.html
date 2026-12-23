@@ -30,7 +30,6 @@
 					{{ $pinned := slice }}
 					{{ with .Site.Taxonomies.categories.pinned }}{{ range last 3 . }}{{ $pinned = $pinned | append .Page }}{{ end }}{{ end }}
 					{{ $posts := where .Site.Pages "Type" "post" }}
-					{{ $posts = where $posts "Params.categories" "intersect" (slice "blogs" "posts") }}
 					{{ with $pinned }}{{ $posts = where $posts "RelPermalink" "not in" (apply . "partial" "feed-link.html" ".") }}{{ end }}
 					{{ $paginator := .Paginate $posts 12 }}
 					{{ $rest := $paginator.Pages }}

@@ -1,12 +1,12 @@
 {{- /* Which card shape suits this post: long, video, album, wide, photo, bare or thought */ -}}
-{{- $imgs := len (findRE `<img[^>]*>` .Content) -}}
+{{- $imgs := len (findRE `<img(?:"[^"]*"|'[^']*'|[^>"'])*>` .Content) -}}
 {{- $kind := "thought" -}}
 {{- if in .Content "<video" }}{{ $kind = "video" }}
 {{- else if .Title }}{{ $kind = "long" }}
 {{- else if gt $imgs 1 }}{{ $kind = "album" }}
 {{- else if eq $imgs 1 }}{{ $kind = cond (eq (strings.TrimSpace .Plain) "") "bare" "photo" -}}
   {{- /* Banner-shaped pictures get a full row, so nothing is cropped off */ -}}
-  {{- $img := index (findRE `<img[^>]*>` .Content 1) 0 -}}
+  {{- $img := index (findRE `<img(?:"[^"]*"|'[^']*'|[^>"'])*>` .Content 1) 0 -}}
   {{- with findRESubmatch `\swidth="(\d+)"` $img 1 }}{{ $iw := float (index (index . 0) 1) -}}
     {{- with findRESubmatch `\sheight="(\d+)"` $img 1 }}{{ $ih := float (index (index . 0) 1) -}}
       {{- if and (gt $ih 0.0) (gt (div $iw $ih) 2.4) }}{{ $kind = "wide" }}{{ end -}}

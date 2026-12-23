@@ -117,6 +117,13 @@
 /* A photo with a row to itself */
 @media (min-width: 901px) { .fc-photo[style="--w:12"] .fc-img { height: 460px; } }
 
+/* Players, embeds and code stay inside their card */
+.fc iframe, .fc audio, .fc video, .fc embed, .fc object { max-width: 100%; } .fc audio { display: block; width: 100%; margin-top: 10px; }
+.fc .bluesky-embed { width: auto !important; min-width: 0; max-width: 100% !important; margin: 10px 0 0; } .fc pre { max-width: 100%; overflow: auto; }
+.fc-play + .fc-text, .fc-play + h2 + .fc-text { padding-top: 9px; }
+@media (min-width: 701px) { .lately .fc-video:nth-child(n+3) h2 + .fc-text, .lately .fc:not(.fc-words):nth-child(n+3) audio { display: none; } }
+@media (min-width: 701px) and (max-width: 900px) { .lately .fc-video:nth-child(2) h2 + .fc-text { display: none; } }
+
 /* Short text posts stacked in the space of one card */
 .fc-stack { flex: var(--w) 1 calc((100% + var(--g)) * var(--w) / 12 - var(--g) - 1px); min-width: 0; display: flex; flex-direction: column; gap: var(--g); }
 .fc-stack > .fc { flex: 1 0 auto; }
