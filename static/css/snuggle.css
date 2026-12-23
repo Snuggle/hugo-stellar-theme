@@ -874,9 +874,24 @@ video {
 }
 
 
+/* Grows with the status up to a comfortable width, then wraps. Buttons don't wrap
+   text or use the site font by default, which let longer statuses run out of the box.
+   Text sizes match the post cards. */
+.button.snuggle-status {
+	box-sizing: border-box;
+	width: fit-content;
+	min-width: min(12em, 100%);
+	max-width: min(26em, 100%);
+	margin-bottom: 1.5em !important;
+	font-family: inherit;
+	font-size: 17px;
+	line-height: 1.4;
+	white-space: normal;
+}
+
 .statuslol {
-	width: 16em;
-	align-items: flex-end;
+	box-sizing: border-box;
+	width: 100%;
 	background: transparent !important;
 	align-items: center;
 }
@@ -892,6 +907,10 @@ video {
 
 .statuslol_content p {
 	margin: 0;
+}
+
+.statuslol_time small {
+	font-size: 14.5px;
 }
 
 .spotlight .image {
@@ -1351,7 +1370,7 @@ body.force-theme-dark .sprinkle-divider,
 	min-height: 7em;
 }
 
-.snuggle-status:not(:has(.statuslol)) {
+.button.snuggle-status:not(:has(.statuslol)) {
 	display: block;
 	width: 16em;
 	max-width: 100%;
