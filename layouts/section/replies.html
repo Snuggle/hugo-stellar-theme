@@ -1,65 +1,41 @@
 {{ define "main" }}
-<div id="wrapper" class="replies">
-	<nav id="nav">
-		{{ partial "breadcrumbs.html" . }}
-	  </nav>
-<div id="main">
-<section class="main">
-<div class="home replies h-feed">
-
+<section id="posts" class="main replies h-feed">
 	{{ if templates.Exists "partials/microhook-before-replies.html" }}
 	{{ partial "microhook-before-replies.html" . }}
 	{{ end }}
 
-	<h2>Recent Replies</h2>
-	<ul class="post-list">
-		{{ if .Site.Params.paginate_replies }}
-		{{ $paginator := .Paginate (where .Data.Pages.ByDate.Reverse "Type" "reply") }}
-		{{ $list := $paginator.Pages }}
-		{{ range $list  }}
-		<li class="h-entry">
-			{{ if .Title }}
-			<h2 class="p-name"><a class="post-title" href="{{ .Permalink }}">{{ .Title }}</a></h3>
-				{{ end }}
-
-				<a href="{{ .Permalink }}" class="post-date u-url"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02 15:04:05 -0700" }}">{{ .Date.Format "Jan 2, 2006" }}</time> ∞</a>
-
-				{{ if .Params.reply_to_url }}
-				<div class="reply-to"> Replying to: {{ if eq .Params.reply_to_hostname "micro.blog" }} <a href="{{ .Params.reply_to_url }}" class="u-in-reply-to">@{{ .Params.reply_to_username }}</a> {{ else }} <a href="{{ .Params.reply_to_url }}" class="u-in-reply-to">{{ .Params.reply_to_hostname }}</a> {{ end }} </div> {{ end }}
-
-				<div class="e-content">
-					{{ .Content }}
-				</div>
-		</li>
-		{{ end }}
+	<h2 class="replies-title">Recent Replies</h2>
+	{{ $replies := where .Data.Pages.ByDate.Reverse "Type" "reply" }}
+	{{ $list := first 25 $replies }}
+	{{ if .Site.Params.paginate_replies }}{{ $list = (.Paginate $replies).Pages }}{{ end }}
+	{{ $n := len $list }}
+	<div class="feed{{ if ne site.Params.pastel_posts true }} feed-plain{{ end }}">
+		{{- /* Two to a row, with short replies stacked beside a long one. If nothing balances a
+		       reply, it gets the full width, so every card is about as tall as its words. */ -}}
+		{{ $at := 0 }}
+		{{ range $list }}{{ if lt $at $n }}
+		{{ $left := slice $at }}{{ $right := slice }}
+		{{ $lh := partial "text-height.html" (dict "page" (index $list $at) "chars" 56) }}{{ $rh := 0.0 }}{{ $go := true }}
+		{{ range $j := seq (add $at 1) (add $at 5) }}{{ if and $go (lt $j $n) }}
+			{{ $h := partial "text-height.html" (dict "page" (index $list $j) "chars" 56) }}
+			{{ if not $right }}{{ $right = slice $j }}{{ $rh = $h }}
+			{{ else if lt (math.Abs (sub $lh $rh)) 75.0 }}{{ $go = false }}
+			{{ else if gt $h (add (math.Abs (sub $lh $rh)) 40) }}{{ $go = false }}
+			{{ else if lt $lh $rh }}{{ $left = $left | append $j }}{{ $lh = add $lh $h 16 }}
+			{{ else }}{{ $right = $right | append $j }}{{ $rh = add $rh $h 16 }}{{ end }}
+		{{ end }}{{ end }}
+		{{ if or (not $right) (gt (math.Abs (sub $lh $rh)) 100.0) }}
+			{{ partial "reply-card.html" (dict "page" (index $list $at) "w" 12 "c" (add 1 (mod $at 5))) }}
+			{{ $at = add $at 1 }}
 		{{ else }}
-		{{ $list := first 25 (where .Data.Pages.ByDate.Reverse "Type" "reply") }}
-		{{ range $list  }}
-		<li class="h-entry">
-			{{ if .Title }}
-			<h2 class="p-name"><a href="{{ .Permalink }}">{{ .Title }}</a></h2>
-			{{ end }}
-
-			<a href="{{ .Permalink }}" class="post-date u-url"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02 15:04:05 -0700" }}">{{ .Date.Format "Jan 2, 2006" }}</time> ∞</a>
-
-			{{ if .Params.reply_to_url }}
-			<div class="reply-to"> Replying to: {{ if eq .Params.reply_to_hostname "micro.blog" }} <a href="{{ .Params.reply_to_url }}" class="u-in-reply-to">@{{ .Params.reply_to_username }}</a> {{ else }} <a href="{{ .Params.reply_to_url }}" class="u-in-reply-to">{{ .Params.reply_to_hostname }}</a> {{ end }} </div> {{ end }}
-
-			<div class="e-content">
-				{{ .Content }}
-			</div>
-		</li>
+			{{ range slice (dict "ids" $left) (dict "ids" $right) }}<div class="fc-stack" style="--w:6">{{ range .ids }}{{ partial "reply-card.html" (dict "page" (index $list .) "w" 6 "c" (add 1 (mod . 5))) }}{{ end }}</div>{{ end }}
+			{{ $at = add $at (len $left) (len $right) }}
 		{{ end }}
-		{{ end }}
-	</ul>
+		{{ end }}{{ end }}
+	</div>
 
 	{{ if templates.Exists "partials/microhook-after-replies.html" }}
 	{{ partial "microhook-after-replies.html" . }}
 	{{ end }}
-
-</div>
 </section>
-</div>
-</div>
 {{ end }}
-

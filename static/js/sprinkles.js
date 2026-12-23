@@ -76,5 +76,6 @@ console.log('Sprinkles: ' + getSeason()); // Currently it is summer
 
 
 $(document).ready(function() {
-	document.body.classList.add(getSeason());
+	// Class names can't contain spaces, so 'It is halloween today!' becomes 'it-is-halloween-today'
+	document.body.classList.add(getSeason().toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, ''));
 });

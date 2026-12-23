@@ -1,0 +1,137 @@
+/* Home, Projects and Replies: the welcome section and the post feed. Text inherits the site font. */
+#main > #intro h2 { color: #3b0520; }
+#main > #intro p { color: #4d2a3a; }
+#main.force-theme-dark > #intro h2, #main.force-theme-dark > #intro p { color: LavenderBlush; }
+#main > #posts.main { padding: 3em 2.2em 4em; }
+.feed { --g: 16px; display: flex; flex-wrap: wrap; gap: var(--g); text-align: left; }
+.fc-c1 { --c: #9cc9ff } .fc-c2 { --c: #ff9db4 } .fc-c3 { --c: #a8dc8c } .fc-c4 { --c: #ffd34e } .fc-c5 { --c: #e6c2f0 }
+.fc { flex: var(--w) 1 calc((100% + var(--g)) * var(--w) / 12 - var(--g) - 1px); min-width: 0; box-sizing: border-box; background: var(--c); border-radius: 22px; padding: 11px; display: flex; flex-direction: column; position: relative; }
+#posts .fc, #posts .fc p, #posts .fc a, #posts .fc h2, #posts .fc time { color: var(--ink, #3b0520); }
+#posts .fc a { border: 0; background: none; } #main.force-theme-dark #posts .fc a { color: var(--ink, #3b0520); }
+.fc img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+#posts .fc p { margin: 0; font-weight: 300; font-size: 17px; line-height: 1.4; }
+#posts .fc-text p a { padding: 0; text-decoration: underline; }
+#posts .fc h2 { margin: 0; font-weight: 300; font-size: 22px; line-height: 1.2; letter-spacing: 0; }
+.fc-text { padding: 11px 7px 3px; }
+.fc-img { display: block; flex: 1 0 240px; height: 240px; }
+.fc-meta { margin: auto 0 0 7px; min-height: 42px; display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; font-weight: 300; }
+.fc-meta .syndication { display: flex; float: none; margin: 0; position: static; }
+.fc-meta .syndication a { width: 32px; height: 42px; display: grid; place-items: center; margin: 0; padding: 0; }
+.fc-meta .syndication a:hover { background: #ffffff80 !important; border-radius: 10px; }
+.fc-meta .syndication svg { width: 19px; height: 19px; }
+.fc-bare { padding: 0; min-height: 350px; overflow: hidden; }
+.fc-bare .fc-img { position: absolute; inset: 0; height: 100%; } .fc-bare img { border-radius: 0; }
+.fc-bare .fc-meta { position: relative; margin: auto 10px 10px; background: var(--c); border-radius: 21px; padding: 0 8px 0 15px; }
+.fc-play { position: relative; display: block; flex: 1 0 240px; height: 240px; }
+.fc-play svg { position: absolute; left: 14px; bottom: 14px; width: 62px; }
+.fc-play + h2 { padding: 12px 7px 3px; }
+.fc-pics { display: grid; gap: 9px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 180px; } .fc-pics a { position: relative; min-width: 0; }
+.fc-n1 { grid-template-columns: minmax(0, 1fr); } .fc-n5 { grid-template-columns: 2fr 1fr 1fr; } .fc-n5 a:first-child, .fc-n3 a:first-child { grid-row: span 2; }
+.fc-pics b { position: absolute; inset: 0; border-radius: 14px; display: grid; place-items: center; background: #3b0520a6; color: #fff !important; font-size: 17px; font-weight: 300; }
+.fc-long { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 0 26px; padding: 15px; }
+.fc-long .fc-img { grid-row: 1 / 3; height: auto; } .fc-long img { height: auto; max-height: 460px; } .fc-long .fc-text:first-child, .fc-long .fc-text:first-child + .fc-meta { grid-column: 1 / -1; } .fc-long .fc-text { align-self: center; } #posts .fc-long h2 { margin-bottom: 8px; }
+.fc-wide .fc-img { flex: none; height: auto; } .fc-wide img { height: auto; }
+#posts .fc .read-more { display: inline-block; margin-top: 10px; }
+.fc-meta > span:first-child:not(.syndication) { margin-right: 8px; } .fc-meta .post-date { margin-right: auto; }
+.fc-thought { padding: 20px; }
+/* Loading: a shimmer fills each photo's space, then the photo fades in.
+   !important because main.css stops all animation until the whole page has loaded. */
+.fc-img { position: relative; }
+#posts .fc img { transition: opacity .45s ease !important; }
+#posts .fc .is-loading { background: rgba(170, 90, 115, .18); border-radius: 14px; overflow: hidden; min-height: 130px; }
+#posts .fc-bare .is-loading { border-radius: 0; }
+#main.force-theme-dark #posts .fc .is-loading { background: rgba(170, 90, 115, .32); }
+.fc .is-loading img { opacity: 0; }
+#posts .fc .is-loading::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); transform: translateX(-100%); animation: card-skeleton 1.3s ease-in-out infinite !important; }
+#main.force-theme-dark #posts .fc .is-loading::before { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .12), transparent); }
+@media (prefers-reduced-motion: reduce) { #posts .fc .is-loading::before { animation: none !important; } #posts .fc img { transition: none !important; } }
+/* Pastel colours off: cards go back to the plain background and thin border posts had before */
+.feed-plain .fc { --c: #fff; --edge: #ddd; border: 1px solid var(--edge); }
+#main.force-theme-dark .feed-plain .fc { --c: #351223; --ink: LavenderBlush; --edge: #53032b; }
+.feed-plain .fc:hover { border-color: #AA5A73; }
+#main.force-theme-dark .feed-plain .fc-meta .syndication a:hover { background: #ffffff26 !important; }
+@media (max-width: 900px) { .fc { --w: 6 !important; } .fc-album, .fc-long, .fc-thought, .fc-wide { --w: 12 !important; } .fc-stack, .feed-mixed .fc-long { --w: 6 !important; } .feed-mixed .fc[style="--w:12"] { --w: 12 !important; } .fc-long { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .fc, .fc-stack, .feed-mixed .fc-long { --w: 12 !important; } #main > #posts.main { padding: 2em 1em; } .fc-long { grid-template-columns: minmax(0, 1fr); padding: 11px; } .fc-long img { max-height: 420px; }
+  .fc-n5 { grid-template-columns: 1fr 1fr; grid-auto-rows: 130px; } .fc-n5 a:first-child { grid-column: 1 / -1; } }
+#posts .fc p { padding: 0; } #posts .post-nav { margin-top: 2em; }
+
+/* Lately: the four newest posts at the top of page one */
+.lately { margin-bottom: 16px; }
+.fc-pics .fc-count { inset: auto 10px 10px auto; padding: 5px 12px; border-radius: 16px; font-size: 14.5px; }
+@media (min-width: 701px) {
+  .feed.lately { display: grid; height: 660px; grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1.25fr) minmax(0, .5fr) minmax(0, .5fr); }
+  .lately .fc { display: flex; min-height: 0; padding: 11px; } .lately .fc-bare { padding: 0; } .lately .fc-thought { padding: 18px; }
+  .lately .fc:first-child { grid-row: 1 / 3; } .lately .fc:nth-child(2) { grid-column: 2 / 4; }
+  .lately .fc-img, .lately .fc-play { flex: 1 1 0; height: auto; min-height: 45%; } .lately .fc-bare .fc-img { min-height: 0; height: 100%; }
+  .lately .fc img { position: absolute; inset: 0; height: 100%; max-height: none; } .lately .fc-photo:first-child img { object-position: top; }
+  .lately .fc-wide img { object-fit: contain; }
+  .lately .fc-pics { flex: 1 1 0; min-height: 45%; grid-auto-rows: minmax(0, 1fr); }
+  .lately .fc-long .fc-text { align-self: auto; } .lately .fc-text { overflow: hidden; } .lately .fc-meta { flex: none; }
+  /* The two small cards */
+  .lately .fc-long:nth-child(n+3) p, .lately .fc:nth-child(n+3) .fc-text p ~ p { display: none; }
+  .lately .fc:nth-child(n+3) .fc-play svg { width: 44px; }
+  .lately .fc:nth-child(n+3):not(.fc-bare) .fc-meta { margin-left: 5px; } .lately .fc-bare:nth-child(n+3) .fc-meta { padding: 0 3px 0 11px; }
+  .lately .fc:nth-child(n+3) .syndication a { width: 25px; } .lately .fc:nth-child(n+3) .syndication svg { width: 17px; }
+}
+/* Tablets: the newest post across the top, three underneath */
+@media (min-width: 701px) and (max-width: 900px) {
+  .feed.lately { height: 740px; grid-template: minmax(0, 1.5fr) minmax(0, 1fr) / repeat(3, minmax(0, 1fr)); }
+  .lately .fc:first-child { grid-area: 1 / 1 / 2 / 4; } .lately .fc:nth-child(2) { grid-column: auto; }
+  .lately .fc:nth-child(n+2) .fc-meta { white-space: nowrap; } .lately .fc:nth-child(n+2) .syndication a { width: 22px; } .lately .fc:nth-child(n+2) .syndication svg { width: 16px; }
+  /* Second card is small here too: end long text with … after a set number of lines */
+  .lately .fc:nth-child(2) .fc-pics a:nth-child(n+2), .lately .fc-long:nth-child(2) p, .lately .fc:nth-child(2) .fc-text p ~ p { display: none; }
+  .lately .fc:nth-child(2) .fc-pics { grid-template-columns: minmax(0, 1fr); } .lately .fc:nth-child(2) .fc-pics a:first-child { grid-row: auto; }
+  .lately .fc-text p:not(:has(.read-more)) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .lately .fc-thought .fc-text p { -webkit-line-clamp: 6; }
+  .lately .fc:first-child .fc-text:first-child p { -webkit-line-clamp: 10; }
+  .lately .fc-bare:nth-child(n+2) .fc-meta { margin: auto 7px 7px; padding: 0 4px 0 10px; }
+}
+/* Newest post has no picture: a short card across the top, sized to its words, with three underneath */
+@media (min-width: 701px) {
+  .feed.lately-text { height: auto; grid-template: auto 330px / repeat(3, minmax(0, 1fr)); }
+  .lately-text .fc:first-child { grid-area: 1 / 1 / 2 / 4; } .lately-text .fc:nth-child(2) { grid-column: auto; }
+}
+
+/* Posts without a picture among the other three: they take the height of their words, photos get the rest */
+@media (min-width: 701px) {
+  .feed.lately-mix { grid-template-rows: var(--rows); }
+  .feed.lately-list { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .lately-list .fc:first-child { grid-row: 1 / 4; } .lately-list .fc:nth-child(n+2) { grid-column: 2; }
+  .feed.lately-words { height: auto; min-height: 440px; }
+  .lately .fc.fc-words .fc-text p ~ p, .lately .fc.fc-words:nth-child(n+2) p { display: block; }
+  .lately .fc.fc-words .syndication a { width: 32px; } .lately .fc.fc-words .syndication svg { width: 19px; }
+  .lately .fc-words.fc-thought { padding: 11px; }
+}
+/* On tablets, or under a newest post that is only words: photos side by side, then the text posts as slim rows */
+@media (min-width: 701px) and (max-width: 900px) {
+  .feed.lately-mix:not(.lately-text) { height: auto; min-height: 0; grid-template: 440px / repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; }
+  .lately-mix:not(.lately-text) .fc:first-child { grid-area: 1 / 1 / 2 / 7; } .lately-mix:not(.lately-text) .fc:nth-child(n+2) { grid-column: span var(--span); height: 285px; }
+}
+@media (min-width: 701px) {
+  .feed.lately-text.lately-mix { height: auto; min-height: 0; grid-template: auto / repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; }
+  .lately-text.lately-mix .fc:first-child { grid-area: 1 / 1 / 2 / 7; } .lately-text.lately-mix .fc:nth-child(n+2) { grid-column: span var(--span); height: 330px; }
+  .lately-text.lately-mix .fc.fc-words:nth-child(n+2) { grid-column: 1 / -1; height: auto; order: 1; }
+}
+@media (min-width: 701px) and (max-width: 900px) { .lately-mix .fc.fc-words:nth-child(n+2) { grid-column: 1 / -1 !important; height: auto !important; order: 1; } }
+
+/* A photo with a row to itself */
+@media (min-width: 901px) { .fc-photo[style="--w:12"] .fc-img { height: 460px; } }
+
+/* Players, embeds and code stay inside their card */
+.fc iframe, .fc audio, .fc video, .fc embed, .fc object { max-width: 100%; } .fc audio { display: block; width: 100%; margin-top: 10px; }
+.fc .bluesky-embed { width: auto !important; min-width: 0; max-width: 100% !important; margin: 10px 0 0; } .fc pre { max-width: 100%; overflow: auto; }
+.fc-play + .fc-text, .fc-play + h2 + .fc-text { padding-top: 9px; }
+@media (min-width: 701px) { .lately .fc-video:nth-child(n+3) h2 + .fc-text, .lately .fc:not(.fc-words):nth-child(n+3) audio { display: none; } }
+@media (min-width: 701px) and (max-width: 900px) { .lately .fc-video:nth-child(2) h2 + .fc-text { display: none; } }
+
+/* Short text posts stacked in the space of one card */
+.fc-stack { flex: var(--w) 1 calc((100% + var(--g)) * var(--w) / 12 - var(--g) - 1px); min-width: 0; display: flex; flex-direction: column; gap: var(--g); }
+.fc-stack > .fc { flex: 1 0 auto; }
+
+/* Titled posts stack like photo cards so they can share a row */
+.feed-mixed .fc-long:not([style="--w:12"]) { display: flex; padding: 11px; } .feed-mixed .fc-long:not([style="--w:12"]) .fc-img { flex: 1 0 240px; height: 240px; } .feed-mixed .fc-long:not([style="--w:12"]) img { height: 100%; } .feed-mixed .fc-long:not([style="--w:12"]) .fc-text { align-self: auto; }
+.feed-mixed .fc-thought { padding: 11px; }
+
+/* Replies page */
+#posts .replies-title { margin: 0 0 18px; font-weight: 300; text-align: left; color: #3b0520; } #main.force-theme-dark #posts .replies-title { color: LavenderBlush; }
+#posts .fc-reply p + p { margin-top: 10px; } #posts .fc-reply .reply-to { color: var(--ink, #3b0520); } #posts .fc-reply .reply-to a { text-decoration: underline; } .fc-reply .fc-meta { gap: 14px; } .fc-reply .reply-to { min-width: 0; text-align: right; overflow-wrap: anywhere; } .fc-reply .post-date { flex: none; }

@@ -1,0 +1,45 @@
+{{- /* The post feed. Small cards sit in rows of three; a leftover one or two
+       are absorbed into a row of four or two, so rows always fill. */ -}}
+{{- $small := slice "video" "photo" "bare" -}}
+{{- $pins := len .pinned -}}
+{{- $pages := slice -}}
+{{- range .pinned }}{{ $pages = $pages | append . }}{{ end -}}
+{{- range .pages }}{{ $pages = $pages | append . }}{{ end -}}
+{{- $kinds := slice -}}
+{{- range $i, $p := $pages -}}
+  {{- $k := partial "feed-kind.html" $p -}}
+  {{- $kinds = $kinds | append $k -}}
+{{- end -}}
+{{- $n := len $kinds -}}
+{{- /* Cards are plain with a thin border unless "pastel_posts": true is set in config.json */ -}}
+<div class="feed{{ if .mixed }} feed-mixed{{ end }}{{ if ne site.Params.pastel_posts true }} feed-plain{{ end }}">
+{{- /* "mixed" is for pages with lots of short posts, which share rows with photos */ -}}
+{{- if .mixed }}{{ partial "feed-stacks.html" (dict "pages" $pages "kinds" $kinds "pins" $pins "wide_titles" .wide_titles) }}{{ else -}}
+{{- range $i, $p := $pages -}}
+  {{- $k := index $kinds $i -}}
+  {{- $w := 12 -}}
+  {{- if in $small $k -}}
+    {{- $before := 0 }}{{ $after := 0 -}}
+    {{- $go := true }}{{ range seq 1 $i }}{{ if and $go (in $small (index $kinds (sub $i .))) }}{{ $before = add $before 1 }}{{ else }}{{ $go = false }}{{ end }}{{ end -}}
+    {{- $go = true }}{{ range $j := seq 1 (sub $n $i 1) }}{{ if and $go (in $small (index $kinds (add $i $j))) }}{{ $after = add $after 1 }}{{ else }}{{ $go = false }}{{ end }}{{ end -}}
+    {{- $run := add $before $after 1 -}}
+    {{- $w = 4 -}}
+    {{- if and (eq (mod $run 3) 1) (gt $run 1) (lt $after 4) }}{{ $w = 3 }}{{ end -}}
+    {{- if and (eq (mod $run 3) 2) (lt $after 2) }}{{ $w = 6 }}{{ end -}}
+    {{- if eq $run 1 }}{{ $w = 12 }}{{ end -}}
+  {{- end -}}
+  {{- partial "feed-card.html" (dict "page" $p "kind" $k "w" $w "c" (add 1 (mod $i 5)) "pin" (lt $i $pins)) -}}
+{{- end -}}
+{{- end -}}
+</div>
+<script>
+/* Shimmer in each photo's space until it arrives. Without JavaScript, photos simply appear. */
+document.querySelectorAll('.feed .fc-img img, .feed .fc-pics img, .feed .fc-play img').forEach(function (img) {
+	if (img.complete) return;
+	var box = img.closest('a');
+	function done() { box.classList.remove('is-loading'); }
+	box.classList.add('is-loading');
+	img.addEventListener('load', done);
+	img.addEventListener('error', done);
+});
+</script>
